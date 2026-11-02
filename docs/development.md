@@ -2017,3 +2017,26 @@ Low triangle counts alone do not guarantee performance. Draw calls, transparent 
 Touch input, safe areas, orientation, smaller UI, app suspension, and thermal throttling need explicit native/mobile-browser testing later. InputMap actions and UI anchors reduce future changes but do not solve touch camera design. Browser memory behavior on an iPhone cannot be extrapolated from a 16 GB Mac. Pick real baseline devices before promising supported models.
 
 Native [Android export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) requires the documented JDK/Android SDK setup. Native [iOS export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html) requires macOS and Xcode plus appropriate signing/provisioning for the distribution method. Recheck version requirements when those milestones begin; do not install these toolchains now.
+
+
+## Dreamscape canonical domain — 2026-11-02
+
+Developer authorized moving the existing production application to
+https://dreamscape.laialabs.com/. Updated Caddy routing, the four domain/origin/WSS
+settings in the protected runtime environment, provisioning defaults, and future
+CI verification URLs. The old browser entry redirects with 308; `/release.txt`
+and `/game/*` remain compatible with existing workflow revisions.
+
+The live release remains `97c9c3f52588dbe37872061e1733d307b54717af`; only accounts,
+authority and web were recreated, using the same images. No source build or
+database migration was performed. Existing local gameplay work was preserved.
+Protected server backup: `/opt/gateway/backups/dreamscape-domain-20261102T183404Z/`
+(original Caddyfile, runtime environment, container baseline and deployed hash).
+
+Actual checks: Caddy validation and nginx syntax passed; public HTTPS 200 with
+certificate verification, login CSRF POST accepted and invalid credentials
+rejected, CSS/game/release 200, internal route 404, and WSS upgrade 101.
+Public Chromium login capture inspected. Seven other sites returned 200, and
+unrelated container IDs/start times/restart counts were unchanged.
+The shared Caddyfile retains its existing non-blocking formatting warning.
+This verifies domain routing and access, not new gameplay or physical devices.

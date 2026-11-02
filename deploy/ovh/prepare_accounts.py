@@ -37,10 +37,10 @@ if args.action == "init":
             "DJANGO_SECRET_KEY": secrets.token_urlsafe(40), "AUTHORITY_SECRET": authority_secret,
             "PGHOST": "db", "PGPORT": "5432", "PGDATABASE": "dreamscape", "PGUSER": "dreamscape_runtime",
             "PGPASSWORD": secrets.token_urlsafe(40), "REGISTRATION_ENABLED": "0",
-            "DJANGO_ALLOWED_HOSTS": "dreamscape.198.244.233.153.sslip.io,accounts",
-            "DJANGO_TRUSTED_ORIGINS": "https://dreamscape.198.244.233.153.sslip.io",
-            "PUBLIC_ORIGIN": "https://dreamscape.198.244.233.153.sslip.io",
-            "GAME_SOCKET_URL": "wss://dreamscape.198.244.233.153.sslip.io/ws/"})
+            "DJANGO_ALLOWED_HOSTS": "dreamscape.laialabs.com,accounts",
+            "DJANGO_TRUSTED_ORIGINS": "https://dreamscape.laialabs.com",
+            "PUBLIC_ORIGIN": "https://dreamscape.laialabs.com",
+            "GAME_SOCKET_URL": "wss://dreamscape.laialabs.com/ws/"})
         write_env(secret_dir / "authority.env", {"AUTHORITY_SECRET": authority_secret})
         write_env(secret_dir / "migration.env", {"PGUSER": "dreamscape_migrator", "PGPASSWORD": secrets.token_urlsafe(40)})
     runtime = read_env(secret_dir / "accounts.env")

@@ -1,4 +1,11 @@
 # Append to the existing gateway Caddyfile, preserving its other sites.
+dreamscape.laialabs.com {
+    reverse_proxy 127.0.0.1:8083
+}
+
 dreamscape.198.244.233.153.sslip.io {
+    # Preserve release checks used by older static deployment workflow revisions.
+    @browser not path /release.txt /game/*
+    redir @browser https://dreamscape.laialabs.com{uri} 308
     reverse_proxy 127.0.0.1:8083
 }

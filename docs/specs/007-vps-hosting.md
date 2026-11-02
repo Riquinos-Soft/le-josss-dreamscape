@@ -1,7 +1,7 @@
 # Spec 007 — OVH hosting preparation
 
 Status: implemented
-Updated: 2026-09-26
+Updated: 2026-11-02
 Language: en
 
 Acceptance: the static Web deployment path is implemented. Server operation
@@ -41,3 +41,23 @@ Builds use the repository's pinned Godot toolchain; the static host needs no edi
 Validate Compose and nginx configuration, container health, HTTP responses,
 WebAssembly MIME and gzip, and continued operation of existing containers.
 Record missing build/domain and any pending maintenance explicitly.
+
+## Domain migration — 2026-11-02
+
+The developer authorized moving the existing public application to
+`dreamscape.laialabs.com` under Laia Labs. This supersedes the temporary-hostname
+requirement above; the existing game release and account/database state remain.
+
+Implemented and verified: DNS points to the existing VPS, Caddy provides valid
+HTTPS, Django accepts the new host/origin, and game configuration uses the new
+WSS endpoint. The old browser entry redirects with HTTP 308. Legacy release and
+`/game/*` checks remain compatible with existing CI workflow revisions.
+The current workflow and provisioning defaults use the canonical hostname.
+
+Validation: public HTTPS login 200, CSRF POST accepted with invalid credentials
+rejected, static CSS/game/release endpoints 200, `/internal/start/` 404, and
+verified TLS WebSocket upgrade 101. Existing non-Dreamscape containers retained
+their IDs/start times; all seven checked existing sites returned 200. Only the
+three Dreamscape application services were recreated with their existing images.
+Full gameplay and physical-device acceptance were not repeated for this routing
+change. See [the development record](../development.md).
