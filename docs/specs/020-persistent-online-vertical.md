@@ -48,6 +48,13 @@ tests pass, including idempotent reward, ownership/capacity, mount travel/resume
 and lease/generation/revision fencing. Runtime integration, presentation/network
 verification and publication remain pending. Earlier presence rollout stays live.
 
+Local verification, 2026-11-29: the account client restores the errand, bag and
+mount. A second account observes the rider while retaining independent progress.
+The salon host has a special greeting for a mounted visitor, hinted at by Narci.
+The HTTP/WebSocket route exercised pickup, mount/dismount, travel, reconnect,
+delivery and the salon greeting. Codex's branch is merged onto the deployed
+migration `0005_gameplay_progress` (after `0004`); its 0003/merge pair was dropped. Physical device review and publication remain open.
+
 ## Current release operation — 2026-11-05
 
 Developer explicitly authorized resolving conflicts, merging PRs2/3 and deploying

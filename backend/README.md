@@ -9,10 +9,10 @@ No personal/customer data belongs in this shared test account.
 
 Local account play now restores the authored Pazo (including its salon), Calle
 Jacobo Risa and Bar Scandale, original NPCs and conversations, and detailed Joss
-customization. Casa is excluded from map selection and trusted travel. Inventory,
-quests, companion/surf systems and other-player replication are not migrated into
-this durable slice. Physical phone acceptance remains pending. Production still
-runs the previous deployment until the prepared correction is explicitly released.
+customization. Casa is excluded from map selection and trusted travel. Each character now has a personal beer for Lucas’s errand, eight bag slots
+and a rideable chicken in the street. The authority persists progress across travel
+and reconnects. Same-place observers can see the rider. Surf remains separate.
+Physical phone acceptance and release of this gameplay increment remain pending.
 
 ## Local run
 

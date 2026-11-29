@@ -39,7 +39,7 @@ func update_players(snapshot: Dictionary) -> void:
 			presenter.movement_actor = actor
 			presenter.movement_view = session.camera
 			presenter.pixel_size = session.presenter.pixel_size
-			presenter.position.y = session.presenter.position.y
+			presenter.position.y = 1.05
 			presenter.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			presenter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			presenter.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -75,12 +75,11 @@ func update_players(snapshot: Dictionary) -> void:
 		state.label.text = data.name
 		state.direction = session.to_vector(data.direction)
 		state.walking = data.walking
-		state.mount = data.get("mount", {"owned": false, "mounted": false})
-		if state.mount.owned and not state.has("chicken"):
+		state.mount = data.get("mount", {})
+		if not state.mount.is_empty() and not state.has("chicken"):
 			var chicken := Chicken.new()
 			chicken.actor = state.actor
 			chicken.rider = state.presenter
-			chicken.camera = session.camera
 			state.actor.add_child(chicken)
 			state.chicken = chicken
 
@@ -92,13 +91,13 @@ func _process(delta: float) -> void:
 			state.direction, session.camera, state.facing, state.walking
 		)
 		Direction.play_direction(
-			state.presenter, state.facing, state.walking and not state.mount.mounted
+			state.presenter, state.facing, state.walking and not state.mount.get("mounted", false)
 		)
 		if state.has("chicken"):
 			state.chicken.present(
-				state.mount.owned,
-				state.mount.mounted,
-				session.to_vector(state.mount.position),
+				not state.mount.is_empty(),
+				state.mount.get("mounted", false),
+				session.to_vector(state.mount.get("position", [0, 0, 0])),
 				state.facing,
 				state.walking
 			)

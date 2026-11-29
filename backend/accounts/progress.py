@@ -92,11 +92,13 @@ def apply(character, kind, payload):
         if not valid_position(actor, character.place):
             return {"error": "unsafe_ground"}
         if kind == "mount":
+            if character.mounted:
+                return {"error": "already_mounted"}
             if character.mount_place != character.place or math.dist(actor, character.mount_position) > 2.2:
                 return {"error": "out_of_reach"}
             character.mount_owned, character.mounted = True, True
         else:
-            if not character.mount_owned:
+            if not character.mount_owned or (kind == "dismount" and not character.mounted):
                 return {"error": "mount_unavailable"}
             point = payload["position"]
             if not valid_position(point, character.place) or math.dist(actor, point) > 2:

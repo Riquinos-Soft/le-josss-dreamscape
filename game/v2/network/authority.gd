@@ -334,13 +334,17 @@ func player_states(observer: Dictionary) -> Dictionary:
 			continue
 		var motion: Vector3 = peer.actor.get_real_velocity()
 		motion.y = 0
+		var mount: Dictionary = peer.character.mount
+		var visible_mount := {}
+		if mount.owned and mount.place == observer.character.place:
+			visible_mount = {"mounted": mount.mounted, "position": mount.position}
 		result[peer.character.id] = {
 			"name": peer.character.name,
 			"appearance": peer.character.appearance,
 			"position": vector_array(peer.actor.position),
 			"direction": vector_array(peer.get("facing_motion", Vector3.BACK)),
 			"walking": motion.length() > 0.06,
-			"mount": peer.character.mount
+			"mount": visible_mount
 		}
 	return result
 
@@ -433,18 +437,25 @@ func request_talk(peer: Dictionary, speaker: Variant, command_id: Variant = "") 
 			send(peer, {"type": "talk_error", "error": result.error})
 			return
 		pages = result.get("pages", [])
-	if not pages.is_empty():
-		pass
-	elif npc.has_method("next_dialogue_pages"):
-		pages = npc.next_dialogue_pages()
-	elif not npc.dialogue_pages.is_empty():
-		pages.assign(npc.dialogue_pages)
-	else:
-		var previous := int(npc.get_meta("history_index", -1))
-		var chosen := History.choose_dialogue(previous)
-		npc.set_meta("history_index", chosen)
-		pages = History.DIALOGUES[chosen]
+	if speaker == "Salon/BraisAnfitrion" and peer.character.mount.mounted:
+		pages = [
+			"¡Dona Pita! Perdoe, non a recoñecín sen a coroa.",
+			"A ti te he visto en la lista de invitados. A ella, en el retrato de familia."
+		]
+	if pages.is_empty():
+		pages = resident_pages(npc)
 	send(peer, {"type": "talked", "speaker": speaker, "pages": pages})
+
+
+func resident_pages(npc: Node3D) -> Array:
+	if npc.has_method("next_dialogue_pages"):
+		return npc.next_dialogue_pages()
+	if not npc.dialogue_pages.is_empty():
+		return Array(npc.dialogue_pages)
+	var previous := int(npc.get_meta("history_index", -1))
+	var chosen := History.choose_dialogue(previous)
+	npc.set_meta("history_index", chosen)
+	return History.DIALOGUES[chosen]
 
 
 func release_speaker(peer: Dictionary) -> void:

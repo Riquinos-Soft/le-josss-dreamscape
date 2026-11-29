@@ -41,6 +41,9 @@ func _ready() -> void:
 	build_stairs()
 	build_garden()
 	build_garden_furniture()
+	if has_node("Exit/Marker"):
+		$Exit/Marker.hide()
+		paving_compass(Vector3($Exit.position.x, 0.055, $Exit.position.z))
 	for material in batches:
 		var visual := MeshInstance3D.new()
 		visual.mesh = batches[material].commit()
@@ -83,14 +86,17 @@ func box(position: Vector3, size: Vector3, material: Material, solid := false) -
 		collision(position, shape)
 
 
-func collision(position: Vector3, shape: Shape3D, rotation: Vector3 = Vector3.ZERO) -> void:
-	var body := StaticBody3D.new()
-	body.position = position
-	body.rotation = rotation
+func collision(
+	position: Vector3, shape: Shape3D, rotation := Vector3.ZERO, body: StaticBody3D = null
+) -> void:
+	if body == null:
+		body = StaticBody3D.new()
+		architecture.add_child(body)
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
+	collider.position = position
+	collider.rotation = rotation
 	body.add_child(collider)
-	architecture.add_child(body)
 
 
 func column(position: Vector3, radius: float, height: float, material: Material) -> void:
@@ -102,11 +108,11 @@ func column(position: Vector3, radius: float, height: float, material: Material)
 	piece(mesh, position, material)
 
 
-func roof(center: Vector3, width: float, depth: float) -> void:
+func roof(center: Vector3, width: float, depth: float, rise := 2.4) -> void:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var corners: Array[Vector3] = []
-	for level in [0.0, 2.4]:
+	for level in [0.0, rise]:
 		var inset := 0.0 if level == 0 else 1.2
 		for point in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			corners.append(
@@ -119,7 +125,7 @@ func roof(center: Vector3, width: float, depth: float) -> void:
 	surface.generate_normals()
 	surface.index()
 	piece(surface.commit(), center, slate)
-	box(center + Vector3.UP * 2.4, Vector3(depth - 2.2, 0.15, width - 2.2), slate)
+	box(center + Vector3.UP * rise, Vector3(depth - 2.2, 0.15, width - 2.2), slate)
 	box(center, Vector3(depth + 0.25, 0.22, width + 0.25), trim)
 
 
@@ -160,9 +166,12 @@ func balustrade(start: Vector3, end: Vector3) -> void:
 
 
 func build_palace() -> void:
-	box(Vector3(-8, 4.55, 0), Vector3(10, 9.1, 38), stone, true)
+	box(Vector3(-8, 4.55, 0), Vector3(10, 9.1, 38), plaster, true)
+	roof(Vector3(-8, 9.14, 0), 38.0, 10.0, 1.25)
 	for y in [0.3, 3.65, 4.0, 8.75, 9.15]:
 		box(Vector3(-2.85, y, 0), Vector3(0.55, 0.22, 38.4), trim)
+	for z in range(-36, 37):
+		box(Vector3(-2.73, 8.92, z * 0.51), Vector3(0.37, 0.24, 0.18), stone)
 	for z in range(-17, 18, 2):
 		window(Vector3(-2.84, 6.45, z), 1.45, 3.55)
 		box(Vector3(-2.64, 6.35, z + 0.95), Vector3(0.32, 4.65, 0.25), trim)
@@ -176,10 +185,49 @@ func build_palace() -> void:
 		ornament(Vector3(-1.84, 13.0, z), Vector2(1.55, 1.55), "dormer")
 	# Central clock pavilion, pilasters, upper balcony and entry.
 	box(Vector3(-5.6, 9.8, 0), Vector3(6.8, 2.5, 6.2), stone)
-	roof(Vector3(-5.6, 11.2, 0), 6.6, 7.2)
-	box(Vector3(-2.0, 12.0, 0), Vector3(0.65, 2.6, 2.35), trim)
-	ornament(Vector3(-1.60, 12.20, 0), Vector2(2.45, 2.45), "clock")
-	window(Vector3(-2.05, 6.4, 0), 2.3, 3.55)
+	# A higher central mansard anchors the skyline between the two wing roofs.
+	box(Vector3(-5.6, 11.65, 0), Vector3(6.8, 1.8, 6.2), stone)
+	roof(Vector3(-5.6, 12.65, 0), 6.6, 7.2)
+	column(Vector3(-5.6, 15.55, 0), 0.12, 0.9, shadow)
+	for y in [10.7, 11.14, 12.44]:
+		box(Vector3(-2.12, y, 0), Vector3(0.72, 0.20, 6.5), trim)
+	for z in [-2.65, 2.65]:
+		box(Vector3(-1.95, 11.70, z), Vector3(0.48, 1.24, 0.44), trim)
+		ornament(Vector3(-1.64, 11.78, z), Vector2(0.40, 1.10), "baluster")
+	box(Vector3(-2.0, 13.35, 0), Vector3(0.65, 1.95, 1.92), stone)
+	ornament(Vector3(-1.60, 13.49, 0), Vector2(2.45, 2.45), "clock")
+	window(Vector3(-2.05, 6.45, 0), 2.05, 3.0)
+	# Glazed fanlight and its cut-stone surround below the clock.
+	var spring := Vector3(-1.76, 7.92, 0)
+	var fan := SurfaceTool.new()
+	fan.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 11:
+		var angle := PI * (i + 0.5) / 11
+		fan.add_vertex(Vector3.ZERO)
+		for edge in [i, i + 1]:
+			var a: float = PI * edge / 11
+			fan.add_vertex(Vector3(0, sin(a), cos(a)) * 1.13)
+		var stone_block := BoxMesh.new()
+		stone_block.size = Vector3(0.21, 0.26, 0.40)
+		piece(
+			stone_block,
+			spring + Vector3(0, sin(angle), cos(angle)) * 1.13,
+			trim,
+			Vector3(PI / 2 - angle, 0, 0)
+		)
+	for i in range(1, 6):
+		var angle := PI * i / 6
+		var glazing_bar := BoxMesh.new()
+		glazing_bar.size = Vector3(0.08, 1.0, 0.055)
+		piece(
+			glazing_bar,
+			spring + Vector3(0, sin(angle), cos(angle)) * 0.5,
+			frame,
+			Vector3(PI / 2 - angle, 0, 0)
+		)
+	fan.generate_normals()
+	fan.index()
+	piece(fan.commit(), spring - Vector3(0.07, 0, 0), glass)
 	for z in [-1.75, 1.75]:
 		column(Vector3(-1.9, 6.6, z), 0.22, 4.55, trim)
 	box(Vector3(-1.3, 5.1, 0), Vector3(2.6, 0.25, 4.0), trim)
@@ -191,11 +239,24 @@ func build_palace() -> void:
 		pediment.add_vertex(point)
 	pediment.generate_normals()
 	pediment.index()
-	piece(pediment.commit(), Vector3.ZERO, trim)
+	piece(pediment.commit(), Vector3.ZERO, stone)
+	for side in [-1, 1]:
+		var rake := BoxMesh.new()
+		rake.size = Vector3(0.38, 0.20, 3.58)
+		piece(rake, Vector3(-1.78, 9.79, 1.55 * side), trim, Vector3(side * atan2(1.45, 3.1), 0, 0))
+	box(Vector3(-1.80, 9.09, 0), Vector3(0.4, 0.18, 6.4), trim)
+	# A carved rosette catches light under the apex of the central pediment.
+	for i in 8:
+		var a := TAU * i / 8
+		var petal := BoxMesh.new()
+		petal.size = Vector3(0.11, 0.37, 0.16)
+		piece(petal, Vector3(-1.72, 9.62 + 0.21 * cos(a), 0.21 * sin(a)), trim, Vector3(a, 0, 0))
 	# Raised terrace leaves the two flights open at each end.
 	box(Vector3(-0.75, 1.8, 0), Vector3(4.5, 3.6, 24), shadow, true)
 	box(Vector3(-0.75, 3.62, 0), Vector3(4.8, 0.12, 24.2), trim)
-	balustrade(Vector3(1.6, 3.7, -6), Vector3(1.6, 3.7, 6))
+	for side in [-1.0, 1.0]:
+		balustrade(Vector3(1.6, 3.7, side * 2.55), Vector3(1.6, 3.7, side * 6))
+	build_portico()
 	# Reference video 00:40: paired recessed vaults, concentric mouldings and broad pier.
 	ornament(Vector3(1.535, 1.63, 0), Vector2(4.15, 3.26), "arches")
 	# Rounded landing slabs connect each lower stair run to the forecourt.
@@ -205,6 +266,94 @@ func build_palace() -> void:
 	for z in [-17.5, -13.7, -6, 6, 13.7, 17.5]:
 		column(Vector3(-2.35, 9.7, z), 0.2, 0.85, trim)
 		ornament(Vector3(-2.35, 10.2, z), Vector2(0.65, 0.70), "ivy", -PI / 4)
+
+
+func build_portico() -> void:
+	# A half-round belvedere, open underneath. The rear half of the slab
+	# overlaps the existing terrace so its walkable top has no seam.
+	var center := Vector3(1.48, 0, 0)
+	var portico := StaticBody3D.new()
+	portico.name = "Portico"
+	architecture.add_child(portico)
+	var deck := CylinderMesh.new()
+	deck.top_radius = 2.65
+	deck.bottom_radius = 2.62
+	deck.radial_segments = 24
+	deck.rings = 0
+	deck.height = 0.26
+	var slab_at := center + Vector3.UP * 3.54
+	piece(deck, slab_at, trim)
+	var slab := CylinderShape3D.new()
+	slab.radius = 2.63
+	slab.height = deck.height
+	collision(slab_at, slab, Vector3.ZERO, portico)
+	var last := Vector3.ZERO
+	for index in 4:
+		var angle := -PI / 2 + index * PI / 3
+		var foot := center + Vector3(cos(angle), 0, sin(angle)) * 2.52
+		column(foot + Vector3.UP * 1.03, 0.24, 2.06, stone)
+		box(foot + Vector3.UP * 0.16, Vector3(0.62, 0.32, 0.62), shadow)
+		box(foot + Vector3.UP * 1.98, Vector3(0.66, 0.22, 0.66), trim)
+		var pier := BoxShape3D.new()
+		pier.size = Vector3(0.55, 2.15, 0.55)
+		collision(foot + Vector3.UP * 1.07, pier, Vector3.ZERO, portico)
+		if index > 0:
+			portico_arch(last, foot)
+		last = foot
+	# Curve the stone coping and its balusters around the three open bays.
+	for index in 18:
+		var angle := -PI / 2 + (index + 0.5) * PI / 18
+		var rim := center + Vector3(cos(angle), 0, sin(angle)) * 2.55
+		carved_post(rim + Vector3.UP * 3.67)
+		var cap := BoxMesh.new()
+		cap.size = Vector3(0.28, 0.14, 0.50)
+		piece(cap, rim + Vector3.UP * 4.58, trim, Vector3(0, -angle, 0))
+		var rail := BoxShape3D.new()
+		rail.size = Vector3(0.24, 0.91, 0.49)
+		collision(rim + Vector3.UP * 4.12, rail, Vector3(0, -angle, 0), portico)
+
+
+func portico_arch(start: Vector3, end: Vector3) -> void:
+	var span := end - start
+	var tangent := span.normalized()
+	var outward := Vector3(tangent.z, 0, -tangent.x)
+	var origin := (start + end) / 2 + Vector3.UP * 2.04
+	# Individually cut voussoirs, including a projecting central keystone.
+	for index in 9:
+		var front := PackedVector3Array()
+		for i in [index, index + 1]:
+			var angle: float = PI * i / 9
+			var radial := tangent * cos(angle) * (span.length() * 0.5 - 0.21)
+			radial += Vector3.UP * sin(angle) * 0.92
+			front.append(origin + radial)
+			front.append(origin + radial * 1.23 + Vector3.UP * 0.06)
+		var mesh := SurfaceTool.new()
+		mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var lip := 0.25 if index == 4 else 0.18
+		for vertex in [0, 1, 2, 2, 1, 3]:
+			mesh.add_vertex(front[vertex] + outward * lip)
+		mesh.generate_normals()
+		mesh.index()
+		piece(mesh.commit(), Vector3.ZERO, trim if index % 3 == 1 else stone)
+		var fill := SurfaceTool.new()
+		fill.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var high_a := Vector3(front[1].x, 3.51, front[1].z)
+		var high_b := Vector3(front[3].x, 3.51, front[3].z)
+		for v in [front[1], high_a, front[3], front[3], high_a, high_b]:
+			fill.add_vertex(v + outward * 0.10)
+		# The shaded intrados gives each opening depth from the forecourt.
+		for v in [
+			front[0] + outward * lip,
+			front[2] + outward * lip,
+			front[0] - outward * 0.22,
+			front[0] - outward * 0.22,
+			front[2] + outward * lip,
+			front[2] - outward * 0.22
+		]:
+			fill.add_vertex(v)
+		fill.generate_normals()
+		fill.index()
+		piece(fill.commit(), Vector3.ZERO, shadow)
 
 
 func build_stairs() -> void:
@@ -230,6 +379,7 @@ func build_stairs() -> void:
 			var height := (18 - step) * 0.2
 			box(Vector3(1.5 + step * 0.24, height / 2, z), Vector3(0.26, height, 4.2), stone)
 			box(Vector3(1.5 + step * 0.24, height, z), Vector3(0.31, 0.07, 4.3), trim)
+			box(Vector3(1.63 + step * 0.24, height - 0.075, z), Vector3(0.027, 0.055, 4.2), shadow)
 		var ramp := ConvexPolygonShape3D.new()
 		ramp.points = PackedVector3Array(
 			[
@@ -272,7 +422,44 @@ func statue(base: Vector3) -> void:
 	var pedestal := BoxShape3D.new()
 	pedestal.size = Vector3(0.72, 0.96, 0.72)
 	collision(base + Vector3.UP * 0.48, pedestal)
-	ornament(base + Vector3(0.05, 1.72, 0), Vector2(0.90, 1.55), "statue", -PI / 4)
+	# Robes stand in the round so the stair guardians have a silhouette from
+	# both the isometric approach and a player's low-angle view through the arches.
+	var robe := CylinderMesh.new()
+	robe.top_radius = 0.16
+	robe.bottom_radius = 0.30
+	robe.radial_segments = 7
+	robe.rings = 0
+	robe.height = 0.82
+	piece(robe, base + Vector3.UP * 1.40, stone)
+	for crease in [-0.12, 0.02, 0.14]:
+		column(base + Vector3(0.14, 1.41, crease), 0.047, 0.70, trim)
+	var shoulders := SphereMesh.new()
+	shoulders.radius = 0.25
+	shoulders.height = 0.54
+	shoulders.radial_segments = 8
+	shoulders.rings = 3
+	piece(shoulders, base + Vector3.UP * 1.91, trim)
+	var head := SphereMesh.new()
+	head.radius = 0.145
+	head.height = 0.36
+	head.radial_segments = 8
+	head.rings = 3
+	piece(head, base + Vector3(0.04, 2.28, 0), trim)
+	var inward := signf(base.z)
+	for side in [-1.0, 1.0]:
+		var arm := CylinderMesh.new()
+		arm.height = 0.38
+		arm.top_radius = 0.09
+		arm.bottom_radius = 0.065
+		arm.radial_segments = 6
+		arm.rings = 0
+		piece(arm, base + Vector3(0.08, 1.92, 0.22 * side), stone, Vector3(0.25 * side, 0, 0.45))
+		piece(
+			arm,
+			base + Vector3(0.20, 1.83, 0.18 * side),
+			trim,
+			Vector3(inward * 0.65, 0, -1.1 if side == inward else -0.4)
+		)
 
 
 func build_gallery_details() -> void:
@@ -309,6 +496,35 @@ func build_gallery_details() -> void:
 	box(Vector3(-2.67, 6.30, 3.8), Vector3(0.28, 0.16, 1.95), trim)
 	for z in [3.63, 3.97]:
 		column(Vector3(-2.58, 4.95, z), 0.035, 0.3, gold)
+
+
+func paving_compass(at: Vector3) -> void:
+	# An inlaid brass rose on slate marks the garden map exit.
+	var disk := CylinderMesh.new()
+	disk.radial_segments = 32
+	disk.rings = 0
+	disk.height = 0.028
+	disk.top_radius = 0.87
+	disk.bottom_radius = 0.87
+	piece(disk, at, gold)
+	var field := disk.duplicate() as CylinderMesh
+	field.top_radius = 0.79
+	field.bottom_radius = 0.79
+	piece(field, at + Vector3.UP * 0.014, slate)
+	for tip in 8:
+		var angle := tip * TAU / 8
+		var point := Vector3(cos(angle), 0, sin(angle))
+		var crosswise := Vector3(-point.z, 0, point.x)
+		var length := 0.74 if tip % 2 == 0 else 0.48
+		for side in [-1, 1]:
+			var facet := SurfaceTool.new()
+			facet.begin(Mesh.PRIMITIVE_TRIANGLES)
+			facet.add_vertex(Vector3.ZERO)
+			facet.add_vertex(point * length)
+			facet.add_vertex(point * 0.18 + crosswise * 0.14 * side)
+			facet.generate_normals()
+			facet.index()
+			piece(facet.commit(), at + Vector3.UP * 0.034, trim if side < 0 else gold)
 
 
 func build_garden_furniture() -> void:

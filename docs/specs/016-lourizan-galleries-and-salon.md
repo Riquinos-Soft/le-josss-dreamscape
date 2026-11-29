@@ -99,3 +99,24 @@ the video does not document a real interior. Developer visual acceptance remains
 [Spec 009](009-lourizan-and-map-travel.md), [Spec 012](012-eight-slot-bag.md),
 [Spec 013](013-lourizan-guide-dialogue.md), [Spec 014](014-lucas-garden-patrol.md),
 [Spec 015](015-retro-character-clarity.md).
+
+## Montero Ríos facade study — 2026-11-29
+
+Use Juan Mejuto's frontal photograph to compare the three-part composition at
+player height. Build the projecting granite portico, clock pavilion and glazed
+central door with the existing batched stonework and pixel palette. Preserve
+Joss's scale, both stair routes, the garden patrol and the salon threshold.
+Inspect arrival and terrace in the account camera, including the compact night view.
+The photograph is an offline proportion reference. Dimensions are estimates.
+The second, oblique photograph shows the depth of the projecting bays,
+stone-framed galleries and stair guardians. The exit marker is a game-specific
+brass compass set into the paving. The real perimeter and travel trigger stay in place.
+[Juan Mejuto, frontal photograph](https://commons.wikimedia.org/wiki/File:Pontevedra-Pazo_de_Montero_R%C3%ADos_en_Louriz%C3%A1n_(18780770493).jpg)
+and [Guíate Galicia, oblique view](https://www.guiategalicia.com/el-pazo-de-lourizan-y-sus-jardines-historicos/).
+
+Native verification includes walking under the portico, reaching the upper
+belvedere from the terrace and descending both staircases. The street camera
+and the optional perspective controls retain their existing limits. See
+[orthographic arrival](../images/lourizan-portico/arrival.png) and the
+[front elevation study](../images/lourizan-portico/front-elevation.png).
+The second image uses a reference camera to show the entire facade.

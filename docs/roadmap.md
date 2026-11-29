@@ -1,8 +1,17 @@
 # Roadmap and current checkpoint
 
-Updated: 2026-11-05. This is the entry point for current priorities. Spec numbers
+Updated: 2026-11-29. This is the entry point for current priorities. Spec numbers
 are identifiers, not execution order. Proposed work below is not implementation
 authorization. Older roadmap wording is retained in Git history.
+
+## Local gameplay checkpoint — 2026-11-29
+
+The account world restores Lucas's beer errand, the eight-slot bag and the
+rideable chicken. Narci hints at a mounted visit to the salon. The Pazo has a
+walkable projecting portico, a rebuilt clock pavilion and a compass at its existing
+map exit. The branch includes the animated arrival portal from main.
+[Account progress](specs/020-persistent-online-vertical.md) and
+[facade evidence](specs/016-lourizan-galleries-and-salon.md).
 
 ## Latest release: username signup and optional camera live
 

@@ -90,6 +90,21 @@ func run() -> void:
 		var folder := ProjectSettings.globalize_path("res://../build/verification/online")
 		DirAccess.make_dir_recursive_absolute(folder)
 		root.get_texture().get_image().save_png(folder.path_join("two-characters.png"))
+	data.mount = {"mounted": true, "position": data.position}
+	remote.update_players({"second": data})
+	await process_frame
+	await process_frame
+	check(state.chicken.visible and state.presenter.riding, "a visible rider sits on the chicken")
+	session.camera_mode.toggle()
+	check(state.presenter.movement_view == session.camera, "remote rider uses the active camera")
+	data.mount = {}
+	remote.update_players({"second": data})
+	await process_frame
+	await process_frame
+	check(
+		not state.chicken.visible and not state.presenter.riding, "hidden companion restores stance"
+	)
+	session.camera_mode.toggle()
 	remote.update_players({})
 	check(
 		remote.players.is_empty() and remote.get_child_count() == 0, "departure removes the actor"

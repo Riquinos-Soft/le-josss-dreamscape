@@ -1,11 +1,11 @@
 extends Node3D
 ## Original chicken frames and saddle offsets, driven only by server state.
 
+const Presenter = preload("res://v2/characters/appearance_presenter.gd")
 const Original = preload("res://world/chicken_mount.gd")
 const Direction = preload("res://player/directional_animation.gd")
 var actor: Node3D
-var rider: AnimatedSprite3D
-var camera: Camera3D
+var rider: Presenter
 var sprite: AnimatedSprite3D
 
 
@@ -34,7 +34,7 @@ func present(
 	sprite.position = Vector3.UP * 1.12
 	if mounted:
 		if direction == "down":
-			sprite.position += camera.global_basis.z * 1.1
+			sprite.position += rider.movement_view.global_basis.z * 1.1
 		rider.position.y += Original.RIDER_LIFT + (0.45 if direction == "down" else 0.0)
 	sprite.flip_h = direction.contains("right")
 	direction = direction.replace("right", "left")

@@ -101,6 +101,7 @@ class ProgressTests(TestCase):
         self.assertTrue(Character.objects.get(pk=self.character["id"]).mounted)
         good = {**bad, "position": [10.6, .05, 0]}
         self.assertFalse(self.action("dismount", good).json()["character"]["mount"]["mounted"])
+        self.assertEqual(self.action("dismount", good).json()["error"], "mount_unavailable")
         restored = self.join()["mount"]
         self.assertTrue(restored["owned"])
         self.assertEqual(restored["position"], good["position"])

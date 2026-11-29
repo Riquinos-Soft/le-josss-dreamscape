@@ -91,7 +91,6 @@ func apply_state(character: Dictionary) -> void:
 		chicken = Chicken.new()
 		chicken.actor = session.actor
 		chicken.rider = session.presenter
-		chicken.camera = session.camera
 		add_child(chicken)
 
 
