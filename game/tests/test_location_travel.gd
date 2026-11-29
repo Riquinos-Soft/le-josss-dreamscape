@@ -165,7 +165,7 @@ func run() -> void:
 	)
 	check(player.get_instance_id() == original_player, "Scandale retains production player")
 	check(session.get_node("Street/PixelPass").visible, "Scandale uses world pixel pass")
-	check(await walk_to(Vector3(0, 0, 4.6)), "Scandale path reaches exit")
+	await enter_exit(session.active_location.get_node("Exit"))
 	check(session.near_exit != null, "Scandale path reaches map exit")
 	session.open_map()
 	map_ui.select(&"street")

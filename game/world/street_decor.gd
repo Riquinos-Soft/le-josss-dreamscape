@@ -18,6 +18,7 @@ var terrain_material: ShaderMaterial
 
 func _ready() -> void:
 	var wall_material := make_material(WALL)
+	build_terminus(wall_material)
 	terrain_material = ShaderMaterial.new()
 	terrain_material.shader = preload("res://world/street_bank_ground.gdshader")
 	var scatter := RandomNumberGenerator.new()
@@ -73,6 +74,39 @@ func _ready() -> void:
 	# Ivy stays on the original garage face; the door apron stays clear.
 	add_foliage(Vector3(-0.1, 2.85, 17.2), 2, 0.025)
 	add_foliage(Vector3(-1.35, 2.4, 22.5), 2, 0.025)
+
+
+func build_terminus(material: Material) -> void:
+	# Close the scanned road's cut end with the same authored stone as its banks.
+	var body := StaticBody3D.new()
+	body.name = "StoneTerminus"
+	body.position = Vector3(-4.7, 2.15, 34.1)
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(10.6, 4.5, 0.45)
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
+	for course in 5:
+		var y := 0.52 + course * 0.68
+		for block in 7:
+			var x: float = -9.55 + block * 1.52 + (0.76 if course % 2 else 0)
+			if x > 0.3:
+				continue
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(1.48, 0.64, 0.32)
+			var face := MeshInstance3D.new()
+			face.mesh = mesh
+			face.position = Vector3(x, y, 33.82)
+			face.material_override = material
+			add_child(face)
+	var coping := MeshInstance3D.new()
+	var cap_mesh := BoxMesh.new()
+	cap_mesh.size = Vector3(10.8, 0.3, 0.62)
+	coping.mesh = cap_mesh
+	coping.position = Vector3(-4.7, 4.55, 34.0)
+	coping.material_override = material
+	add_child(coping)
 
 
 func make_material(texture: Texture2D, billboard: bool = false) -> ShaderMaterial:

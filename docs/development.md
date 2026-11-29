@@ -1,5 +1,28 @@
 # Development setup and verified baseline
 
+## Isabel II frontage and Jacobo Risa terminus — 2026-11-29
+
+On `feat/lourizan-garden` based on production `cff3869`, extended the existing
+Scandale scene with a narrow granite-paved street, stone facades, upper windows,
+iron balconies, entrance sign and warm lamps. The account destination uses the
+same authored scene, with its arrival outside and map exit at the far end. The
+Jacobo Risa road now ends at a collidable stone wall made from the existing
+pixel-art wall material. No backend schema, account contract or network protocol
+changed. Street photos informed proportions and material only; they do not verify
+the specific number 7 facade.
+
+- `uv run --with-requirements requirements-dev.txt make check GODOT=/Applications/Godot.app/Contents/MacOS/Godot` passes all 27 Godot suites, docs, lint, appearance preview and default Web export.
+- `python3 tools/account_dev.py manage test accounts --verbosity 1`: 34 Django tests pass.
+- `tools/test_account_roundtrip.py` passes in a disposable PostgreSQL database, including two-account presence, authoritative movement/travel, Scandale entry/re-entry, NPC conversation and saved position.
+- `game/tests/test_account_location.gd`: 70 checks pass. `game/tests/test_scandale.gd`: 130 checks pass. `game/tests/test_street_scene.gd`: 168 checks pass, including a ray collision against the wall.
+- `tools/export_v2_laboratory.py --scene account --output build/account-game` and the standard Web export both succeed.
+- Native gameplay captures were inspected at `build/verification/v2/lourizan/scandale-exterior-from-street-end.png` and `build/verification/street_north_end.png`. Full local logs are in `build/verification/garden/`.
+
+The lint tool emits its existing `pkg_resources` deprecation warning. Full route,
+multiplayer and tests passed; physical iPhone/Safari review and developer visual
+acceptance remain open. Production release is explicitly requested and remains the
+next step.
+
 ## Codex Lourizán branch merged onto production — 2026-11-29
 
 `feat/lourizan-garden` (portico/facade, mounted-rider privacy, already-mounted and

@@ -331,6 +331,8 @@ def exercise_world(stack, client, jar, ws, character):
     for x, z in [(4.2, -5), (4.1, -10), (3.5, -15), (2.5, -20), (2.5, -25), (2.5, -30)]:
         walk_to(x * 1.45, z * 1.45)
     travel("scandale")
+    walk_to(0, 6.8)
+    walk_to(1, 1.2)  # Keep to the clear customer aisle beside the center stools.
     send(ws, "talk", speaker="Bartender")
     assert receive(ws, "talk_error")["error"] == "out_of_reach"
     walk_to(1, -.5)
@@ -353,7 +355,8 @@ def exercise_world(stack, client, jar, ws, character):
     state.update(sequence=0, position=resumed["position"])
     walk_to(1, -.5)
     walk_to(1, 3.5)
-    walk_to(0, 4.6)
+    walk_to(0, 3.5)
+    walk_to(0, 13.5)
     travel("lourizan")
     delivered = talk_to_lucas()
     assert delivered["coins"] == 20 and delivered["quest"]["completed"]

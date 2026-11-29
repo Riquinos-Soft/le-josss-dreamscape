@@ -131,6 +131,25 @@ func inspect_restored_world() -> void:
 		)
 		check(String(scene.current_id) == place, "acknowledged destination loads: " + place)
 		await capture(place + "-restored")
+		if place == "scandale":
+			check(
+				scene.world_view.location.has_node("RuaIsabelII"),
+				"account Scandale includes the walkable Isabel II frontage"
+			)
+			check(
+				await walk_to(Vector3(0, 0, 6.8)),
+				"account player walks from the bar onto Isabel II"
+			)
+			await capture("scandale-street-front")
+			check(
+				await walk_to(Vector3(0, 0, 3.5)), "account player re-enters through the bar door"
+			)
+			actor.position = Vector3(0, 0.05, 13.5)
+			scene.camera_rig.snap_to_target()
+			await frames(20)
+			await capture("scandale-exterior-from-street-end")
+			actor.position = Vector3(0, 0.05, 3.5)
+			scene.camera_rig.snap_to_target()
 		var exit: Area3D = scene.world_view.location.get_node("Exit")
 		actor.position = exit.global_position + Vector3.UP * .05
 		actor.velocity = Vector3.ZERO

@@ -10,7 +10,7 @@ MAX_POSITION = [29.8, 6, 33.4]
 BOUNDS = {
     "lourizan": (MIN_POSITION, MAX_POSITION),
     "street": ([-16, -1, -50], [12, 8, 50]),
-    "scandale": ([-3, -.1, -5], [3, 4, 5]),
+    "scandale": ([-4.3, -.1, -5], [4.3, 6, 15]),
 }
 
 

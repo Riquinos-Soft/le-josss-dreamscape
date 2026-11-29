@@ -26,6 +26,21 @@ func run() -> void:
 	await frames(120)
 	check(player.is_on_floor(), "player settles on scanned street")
 	check(player.global_position.y > 0.2, "player stays on street surface")
+	check(
+		street.get_node("PixelDecor").has_node("StoneTerminus"),
+		"stone wall closes the scanned road backdrop"
+	)
+	var terminus: StaticBody3D = street.get_node("PixelDecor/StoneTerminus")
+	var wall_ray := PhysicsRayQueryParameters3D.create(
+		terminus.to_global(Vector3(0, 0, -2)), terminus.to_global(Vector3(0, 0, 2)), 1
+	)
+	check(
+		(
+			street.get_world_3d().direct_space_state.intersect_ray(wall_ray).get("collider")
+			== terminus
+		),
+		"stone terminus collision prevents walking beyond the authored road edge"
+	)
 	await capture("spawn")
 	var sprite := player.get_node("PixelCharacter") as AnimatedSprite3D
 	var directions := [

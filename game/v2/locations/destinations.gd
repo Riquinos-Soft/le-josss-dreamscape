@@ -14,7 +14,7 @@ const SPEAKERS := {
 const BOUNDS := {
 	"lourizan": [Vector3(-25, -0.1, -33.4), Vector3(29.8, 6, 33.4)],
 	"street": [Vector3(-16, -1, -50), Vector3(12, 8, 50)],
-	"scandale": [Vector3(-3, -0.1, -5), Vector3(3, 4, 5)]
+	"scandale": [Vector3(-4.3, -0.1, -5), Vector3(4.3, 6, 15)]
 }
 
 

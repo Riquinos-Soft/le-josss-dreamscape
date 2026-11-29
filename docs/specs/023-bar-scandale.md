@@ -1,7 +1,7 @@
 # Spec 023 — Bar Scandale and bartender jokes
 
 Status: implemented
-Updated: 2026-10-15
+Updated: 2026-11-29
 Language: en
 
 Authorization: developer requested a new Bar Scandale location on 2026-10-15,
@@ -16,10 +16,11 @@ who tells randomly selected Spanish dark-humor jokes when approached.
 
 ## Scope
 
-Add a destination to the existing playable travel map and use its keyboard/touch
-conversation flow. Reuse the current character pose and pixel environment contracts.
-The account-first slice from Spec 020 is retained; this request authorizes a bounded
-new location in the playable world, not unimplemented persistent travel or economy.
+Keep the existing interior and bartender, extend the location into the referenced
+street, and use the existing account destination, authoritative travel, and
+keyboard/touch conversation flows. Reuse the current character pose and pixel
+environment contracts. This remains a bounded location update; it adds no economy
+or new persistence system.
 
 ## Non-goals
 
@@ -39,6 +40,12 @@ photo textures, online joke generator or changes to account deployment credentia
 - R4 — Each conversation selects one original Spanish dark joke, avoiding immediate
   repetition. Text is fictional NPC dialogue, not attributed to the photographed
   person's real views. No network call or influence on Lucas's quest/rewards.
+- R6 — Place a short pedestrian street outside the bar, based on photos of Rúa
+  Isabel II. Use granite paving, narrow old-town facades, wrought-iron balconies,
+  a clearly signed tavern entrance and two warm street lamps. Keep the bar interior
+  behind the threshold and move the map exit to the far end of the frontage.
+- R7 — Cap the visible end of the Jacobo Risa scan with a collision-safe authored
+  granite retaining wall that follows the street's existing earthy pixel style.
 - R5 — Use crisp pixel clusters and earthy materials; preserve indoor warmth,
   shared world/background day-night grading and unaffected HUD colors.
 
@@ -49,20 +56,36 @@ photo textures, online joke generator or changes to account deployment credentia
 - AC3 — Inspect native arrival/dialogue views and compact framing; Web export passes.
   Record physical-device and developer art review separately.
 
+## Isabel II frontage update — 2026-11-29
+
+Extend the existing bar scene into a short exterior street, keeping the same
+barrier free account travel and walkable interior. Use the [2024 east-facing
+photograph of Isabel II](https://commons.wikimedia.org/wiki/File:Calle_Isabel_II,_este_-_Pontevedra_capital.jpg)
+and [Bene Riobó's street photograph](https://commons.wikimedia.org/wiki/File:R%C3%BAa_Isabel_II,_Pontevedra.jpg)
+as offline proportion/material references. Model stone walls, narrow upper windows,
+iron balconies, granite paving and a timber bar sign. Keep all authored art original.
+The two photographs are reference views of the street, not verified photos of the
+specific number 7 frontage. The Jacobo Risa scan ends in open geometry, so finish
+its backdrop with an authored stone wall joined to the existing banks.
+
 ## Validation
 
 Reference inspection: all five supplied images are HEIF data with `.png` filenames;
 converted into ignored `build/verification/scandale/references/` only for inspection.
-No scan available; use photo-derived estimated layout with an open camera cutaway.
-Godot 4.7.2: 125 Scandale checks pass headless and natively, including actual
-controller travel, counter collision and keyboard/touch dialogue. Native arrival,
-dialogue day/night and compact-map captures were inspected. Web export passes.
-Appearance (203), travel (119) and backend (12) regression checks pass.
-See [development evidence](../development.md) for commands, warnings and limitations.
-Follow-up: all 23 Makefile suites and Web export pass. Desktop Chrome startup/input
-smoke check passed in the initial Pazo scene; a complete browser bar route, Safari
-and physical iPhone validation remain pending. Next: publish the authorized commits
-and review the deployed bar route; final visual likeness still needs developer review.
+No scan available; the photo-derived street layout is an authored estimate. Godot
+4.7.2: full `make check` passes 27 suites, lint, docs, appearance preview and Web
+export. The native legacy Scandale suite passes 130 checks. The account-location
+suite passes 70 checks, including walking from the interior onto Isabel II and
+back. Django's account suite passes 34 tests, and the disposable HTTP/WebSocket/
+PostgreSQL round trip passes with two accounts, authoritative travel, and the bar
+route. Both standard and account Web exports succeed. The native account capture
+at `build/verification/v2/lourizan/scandale-exterior-from-street-end.png` records
+the actual street-end camera view. Full logs are under `build/verification/garden/`.
+See [development evidence](../development.md) for commands and limitations.
+
+The referenced photographs show the street, not the verified number 7 facade.
+Developer visual acceptance, deployed route review, Safari and physical iPhone
+validation remain open.
 
 ## Open questions
 

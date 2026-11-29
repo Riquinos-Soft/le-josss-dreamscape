@@ -97,9 +97,10 @@ Physical-device acceptance remains open.
 
 The developer also requested [Spec 023](specs/023-bar-scandale.md): a photo-inspired
 pixel Bar Scandale with a blond bartender and random dark jokes. Implemented in the
-existing travel world, with native route/captures and Web export verified. Art and
-physical-device review remain open. This does not migrate the bar into persistent
-account travel or change the account-service activation requirements.
+legacy and account travel worlds, with a walkable Isabel II frontage, a signed
+entrance, and an authored stone terminus for the Jacobo Risa backdrop. Native route,
+two-account authoritative round trip, tests and both Web exports pass. Developer art
+and physical-device review remain open; this does not change account activation.
 
 Explicit bounded follow-up: [Spec 021](specs/021-chicken-mount.md) adds the requested
 chicken mount and travel companionship before returning to Plan 016 P0. Native

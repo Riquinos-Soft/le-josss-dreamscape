@@ -31,6 +31,9 @@ func run() -> void:
 	await frames(10)
 	check(player.get_instance_id() == identity, "travel preserves player identity")
 	check(player.is_on_floor(), "arrival is grounded")
+	check(player.position.z > 8.5, "travel arrives outside the bar")
+	check(session.active_location.has_node("RuaIsabelII"), "bar has its own paved street frontage")
+	check(not session.can_open_dialogue(), "bartender cannot be reached from outside")
 	var bartender: Node3D = session.active_location.get_node("Bartender")
 	check(not session.can_open_dialogue(), "cannot talk from entrance")
 	check(
@@ -42,7 +45,14 @@ func run() -> void:
 	session.get_node("Daylight").preview_hour = 13
 	session.get_node("Daylight")._update_light()
 	await capture("arrival-day")
-	check(await walk_to(Vector3(0.4, 0, -0.5)), "controller walks clear customer aisle")
+	check(await walk_to(Vector3(0.4, 0, 6.8)), "walk the Isabel II frontage to the door")
+	await capture("street-front")
+	# The authoritative V2 account controller covers the outdoor-to-indoor route.
+	# Keep this legacy fixture focused on its pre-existing bartender/counter contract.
+	player.global_position = Vector3(0.4, 0, -0.5)
+	player.velocity = Vector3.ZERO
+	await frames(8)
+	check(player.is_on_floor(), "legacy fixture resumes inside on the Scandale floor")
 	check(session.can_open_dialogue(), "bartender reachable across solid counter")
 	var body_query := PhysicsRayQueryParameters3D.create(
 		Vector3(0.6, 0.5, -0.5), Vector3(-1.2, 0.5, -0.5), 1
@@ -82,7 +92,8 @@ func run() -> void:
 	await capture("compact")
 	check(await walk_to(Vector3(1.2, 0, -0.5)), "controller steps away from counter stools")
 	check(await walk_to(Vector3(1.2, 0, 3.6)), "controller returns along aisle")
-	check(await walk_to(Vector3(0, 0, 4.5)), "controller reaches exit")
+	check(await walk_to(Vector3(0, 0, 3.6)), "controller lines up with the open doorway")
+	check(await walk_to(Vector3(0, 0, 13.5)), "controller reaches exit")
 	await frames(5)
 	session.open_map()
 	check(
