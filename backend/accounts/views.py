@@ -65,13 +65,14 @@ def entry(request):
                 login(request, user)
                 return redirect("entry")
             form.add_error(None, "No se pudo acceder. Revisa tus datos y verifica tu correo.")
-    return render(request, "accounts/entry.html", {"form": form, "register": False})
+    return render(request, "accounts/entry.html", {"form": form, "signup": Registration(auto_id="signup_%s"),
+                                                   "register": False})
 
 
 def register(request):
     if request.user.is_authenticated:
         return redirect("entry")
-    form = Registration(request.POST or None)
+    form = Registration(request.POST or None, auto_id="signup_%s")
     if request.method == "POST":
         if limited(request, request.POST.get("username", "")):
             form.add_error(None, "Demasiados intentos. Espera 15 minutos.")
@@ -85,7 +86,7 @@ def register(request):
             else:
                 login(request, account)
                 return redirect("create")
-    return render(request, "accounts/entry.html", {"form": form, "register": True})
+    return render(request, "accounts/entry.html", {"form": Credentials(), "signup": form, "register": True})
 
 
 def verify(request, token):

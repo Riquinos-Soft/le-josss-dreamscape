@@ -1,0 +1,43 @@
+/* Arrival scene: the game's own pixel art drifting behind the sign-in portal. */
+.arrival{--px:2;--frame:calc(64px * var(--px));position:relative;overflow-x:hidden;background:#141b24;padding-bottom:calc(var(--frame) * .8 + 16px)}
+@media(min-width:900px) and (min-height:700px){.arrival{--px:3}}
+@media(max-height:500px){.arrival{--px:1}}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sky{position:absolute;inset:-6%;background:var(--sky) center/cover no-repeat;image-rendering:pixelated;animation:drift 48s ease-in-out infinite alternate}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,#141b2400 35%,#141b2466 70%,#141b24cc),radial-gradient(ellipse at 50% 45%,#0000 40%,#0b0f1888)}
+@keyframes drift{from{transform:translate3d(-2.5%,0,0) scale(1.04)}to{transform:translate3d(2.5%,-1.5%,0) scale(1.1)}}
+.motes i{position:absolute;bottom:-12px;width:4px;height:4px;background:#f7e6a6;box-shadow:0 0 6px 1px #f3d27a99;opacity:0;animation:rise 14s linear infinite}
+.motes i:nth-child(3n){width:2px;height:2px;background:#cfe7d6}
+.motes i:nth-child(1){left:6%;animation-delay:-1s}.motes i:nth-child(2){left:13%;animation-delay:-7s;animation-duration:17s}
+.motes i:nth-child(3){left:21%;animation-delay:-3s}.motes i:nth-child(4){left:29%;animation-delay:-11s;animation-duration:19s}
+.motes i:nth-child(5){left:36%;animation-delay:-5s}.motes i:nth-child(6){left:44%;animation-delay:-13s;animation-duration:16s}
+.motes i:nth-child(7){left:52%;animation-delay:-2s;animation-duration:20s}.motes i:nth-child(8){left:59%;animation-delay:-9s}
+.motes i:nth-child(9){left:66%;animation-delay:-4s;animation-duration:18s}.motes i:nth-child(10){left:73%;animation-delay:-12s}
+.motes i:nth-child(11){left:80%;animation-delay:-6s;animation-duration:15s}.motes i:nth-child(12){left:87%;animation-delay:-10s}
+.motes i:nth-child(13){left:93%;animation-delay:-8s;animation-duration:21s}.motes i:nth-child(14){left:40%;animation-delay:-15s}
+.motes i:nth-child(15){left:70%;animation-delay:-16s;animation-duration:22s}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}50%{transform:translate(14px,-45vh)}90%{opacity:.7}100%{transform:translate(-8px,-90vh);opacity:0}}
+/* Joss, Lucas and the saddled chicken walk the cloud path using their real walk frames. */
+.parade{position:absolute;left:0;bottom:8px;width:calc(var(--frame) * 3);height:var(--frame);animation:cross 34s linear infinite;animation-delay:-9s;will-change:transform}
+.walker{position:absolute;bottom:0;width:var(--frame);height:var(--frame)}
+.walker b{display:block;width:100%;height:100%;image-rendering:pixelated;background-size:auto 100%;background-repeat:no-repeat}
+.chicken{left:0}.joss{left:calc(var(--frame) * .95)}.lucas{left:calc(var(--frame) * 1.85)}
+.joss b{background-image:var(--joss);animation:walk4 .62s steps(4) infinite}
+.lucas b{background-image:var(--lucas);animation:walk4 .62s steps(4) infinite;animation-delay:-.31s}
+.chicken b{background-image:var(--chicken);transform:scaleX(-1);animation:walk3 .42s steps(3) infinite}
+@keyframes walk4{to{background-position:calc(var(--frame) * -4) 0}}
+@keyframes walk3{to{background-position:calc(var(--frame) * -3) 0}}
+@keyframes cross{from{transform:translateX(calc(var(--frame) * -3))}to{transform:translateX(100vw)}}
+/* Portal card over the scene. */
+.arrival .card{position:relative;z-index:1;width:min(440px,100%);background:#1b2420e6;border:2px solid #8b8460;box-shadow:0 0 0 4px #141b24cc,0 0 0 6px #5d5940,0 24px 70px #000a;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.brand{text-align:center;margin-bottom:18px}.brand .eyebrow{margin:0}
+.logo{margin:4px 0 0;font-size:clamp(38px,9vw,56px);letter-spacing:.02em;color:#f3e3b0;text-shadow:3px 3px 0 #6a4f2e,6px 6px 0 #141b24aa}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 16px;border:1px solid #6f6c52}
+.tabs a{text-align:center;padding:11px 8px;text-decoration:none;color:#c9bf98;background:#151d19}
+.tabs a[aria-selected=true]{background:#b7a166;color:#17231e;font-weight:600}
+.portal[data-mode=login] [data-panel=register],.portal[data-mode=register] [data-panel=login]{display:none}
+.portal .muted{margin:0 0 14px}.portal form p{margin:0 0 12px}.aside{margin:14px 0 0;text-align:center}
+.signup .helptext{display:block;margin-top:4px}.portal .note{margin:12px 0 0;font:13px/1.4 system-ui}.arrival .beta-access{margin:0 0 16px;padding:12px;background:#151d19}.arrival .beta-access h2{font-size:18px;margin:0 0 6px}.arrival .beta-access button{margin-left:0}
+@media(max-width:600px){.arrival .card{padding:20px 16px}}
+@media(min-width:600px) and (max-height:500px){.arrival{padding-top:12px}.arrival .card{width:min(620px,100%);padding:14px 20px}.brand{margin-bottom:8px}.brand .eyebrow{display:none}.logo{font-size:30px}.tabs{margin-bottom:10px}.tabs a{padding:8px}.portal .muted{display:none}.arrival .signup{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.arrival .signup>p:first-of-type{grid-column:1/-1}.arrival .signup .helptext{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.sky,.motes i,.parade,.walker b{animation:none}.motes{display:none}.parade{transform:translateX(4vw)}}

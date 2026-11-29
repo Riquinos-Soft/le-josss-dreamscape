@@ -1,5 +1,13 @@
 # Development setup and verified baseline
 
+## Animated arrival portal — 2026-11-29
+
+Spec 025 ports only the presentation onto the deployed username sign-up: tabbed
+`Entrar`/`Crear cuenta` portal over `dream_castles.png` with canonical Joss/Lucas/
+chicken walk frames. No migration or game change. Local domain commit 2fca7da is
+included in the same push. `python3 tools/account_dev.py build/account-venv/bin/python backend/manage.py test accounts --verbosity 1`:
+30 tests pass; captures in ignored `build/verification/registration/`.
+
 ## Username signup and camera deployed — 2026-11-05
 
 Developer explicitly authorized conflicts, both merges and production deployment.
