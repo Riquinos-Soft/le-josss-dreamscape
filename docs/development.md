@@ -1,5 +1,32 @@
 # Development setup and verified baseline
 
+## Lourizán portico and persistent garden errand — 2026-11-29
+
+Local feature branch integrates the animated arrival portal at `75d772d`.
+The project default export and account export use different main scenes. Both
+were built. Headless Chrome ran the account export through the registration
+form, character creator, gameplay ticket and a WebSocket join at Lourizán.
+The registration worktree and the production servers were left alone.
+
+- `make check` (Godot 4.7.2, pinned gdtoolkit) passed 27 suites, appearance
+  parity, formatting, lint, document checks and Web export. The Godot account
+  route passed 65 checks, including walking under and onto the new portico.
+  The pinned lint tool emits its existing pkg_resources deprecation warning.
+- The full Django accounts suite passed 34 tests on disposable PostgreSQL.
+  `manage.py makemigrations --check --dry-run` found no pending model changes.
+  `tools/test_account_roundtrip.py` passed with the actual Godot authority,
+  including the mounted observer, persistent beer, single reward, salon Easter
+  egg and normal login, ticket, movement and save fencing.
+- `tools/export_v2_laboratory.py --scene account --output build/account-game`
+  built the served account client. Native captures cover the forecourt, terrace,
+  perspective approach, compact night view, bag and saddle. The complete
+  elevation uses a study camera. The playable default remains orthographic.
+  [Player arrival](images/lourizan-portico/arrival.png),
+  [elevation study](images/lourizan-portico/front-elevation.png) and
+  [mounted rider](images/lourizan-portico/chicken-rider.png).
+- Worktree logs and the browser screenshot are in `build/verification/garden/`.
+  Physical iPhone and developer art review remain open.
+
 ## Animated arrival portal — 2026-11-29
 
 Spec 025 ports only the presentation onto the deployed username sign-up: tabbed

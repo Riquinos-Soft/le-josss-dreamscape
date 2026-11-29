@@ -42,6 +42,9 @@ func run() -> void:
 	check(not Place.contains_saved_position(Vector3(40, 0, 0)), "outside positions rejected")
 	trace("arrival")
 	await capture("arrival-day")
+	await walk_to(Vector3(2.75, 0, 0))
+	check(actor.position.y < 0.2 and actor.is_on_floor(), "walk beneath the central portico")
+	await walk_to(Place.ARRIVAL)
 	check(
 		Destinations.PATHS.size() == 3 and not Destinations.PATHS.has("home"),
 		"only the three public destinations exist"
@@ -66,6 +69,14 @@ func run() -> void:
 		check(actor.position.y > 4.1, "account actor climbs stair %d" % side)
 		check(Place.contains_saved_position(actor.position), "terrace position can be saved")
 		await capture("terrace-%d" % side)
+		if side == 1:
+			for point in [
+				Vector3(.6, 0, 0), Vector3(3.4, 0, 0), Vector3(.6, 0, 0), Vector3(.6, 0, 10.8)
+			]:
+				if not await walk_to(point):
+					finish()
+					return
+				check(actor.position.y > 4.1, "belvedere joins the walkable terrace")
 		for point in [Vector3(4.2, 0, side * 10.8), Vector3(8.4, 0, side * 10.8)]:
 			if not await walk_to(point):
 				finish()

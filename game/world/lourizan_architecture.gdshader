@@ -15,10 +15,13 @@ void fragment() {
  float light = 0.80 + 0.20 * floor(diffuse * 4.0) / 4.0;
  vec3 color = paint.rgb * light;
  if (pattern == 1) {
-  float joint = fract(pixel_point.y * 2.5);
-  float row = floor(pixel_point.y * 2.5);
-  float vertical = fract((pixel_point.x + pixel_point.z) * 0.9 + mod(row, 2.0) * 0.5);
-  color *= mix(0.86, 1.0, step(0.035, joint) * step(0.012, vertical));
+  // Choose mortar and shade by whole texels so individual blocks read at player scale.
+  vec3 cell = floor(point * 12.0 + 0.001);
+  float row = floor(cell.y / 5.0);
+  float along = cell.x + cell.z + mod(row, 2.0) * 7.0;
+  float block = mod(floor(along / 14.0) + 2.0 * row, 5.0);
+  float mortar = min(step(1.0, mod(cell.y, 5.0)), step(1.0, mod(along, 14.0)));
+  color *= mix(0.83, 0.94 + block * 0.018, mortar * (1.0 - abs(n.y)) + abs(n.y));
  }
  if (pattern == 2) {
   float row = floor(pixel_point.y * 5.0);
