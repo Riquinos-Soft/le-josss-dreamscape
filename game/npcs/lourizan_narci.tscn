@@ -5,7 +5,7 @@
 
 [node name="NarciVisitante" instance=ExtResource("1")]
 speaker_name = "Narci · Visitante"
-dialogue_pages = PackedStringArray("Desde esta terraza me gusta mirar las galerías y los tejados de pizarra.", "Más allá de los jardines flotan castillos. En este sueño, las vistas nunca terminan.")
+dialogue_pages = PackedStringArray("Desde esta terraza me gusta mirar las galerías y los tejados de pizarra.", "Brais presume de que en su salón cabe cualquier visita. Aún no le he llevado la gallina de Jacobo Risa.")
 patrol_enabled = false
 
 [node name="Sprite" parent="." index="0"]

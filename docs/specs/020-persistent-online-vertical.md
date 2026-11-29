@@ -92,6 +92,48 @@ Physical iPhone acceptance, PR review and explicit release remain pending.
 Earlier mission/mount restoration is isolated uncommitted work in the original
 checkout, outside this PR.
 
+## Current repair — restore beer errand and chicken, 2026-10-19
+
+Developer reported missing missions/mount and authorized repair. The account
+cutover omitted the existing Lucas beer errand, bag and rideable chicken; their
+legacy implementation/art remain intact. Restore this bounded gameplay in the
+online account flow, with durable per-character state under ADR007. Do not reset
+identity, appearance, position or existing account records. Historical session-only
+quest state has no database record; do not invent a previous completion/balance.
+
+Design references: Spec018's exact offer/20-coin reward and original eight-slot
+bag/bottle; Spec021's chicken sheet, sprite scale, saddle/rider offsets, directional
+frames, F/touch interaction and base speed x1.8. Reuse canonical Joss walking and
+the existing camera/day-night grade. Compare parked/riding/dismount and another
+online rider beside the original native reference, not a replacement illustration.
+
+Bounded rules/acceptance:
+- Each character has one personal quest beer, stable server-issued item identity,
+  one holder (world, bag slot or consumed), eight slots, and one-time 20-coin reward.
+  Trusted authority validates reach/floor/line of sight; transactional backend
+  validates ownership/prerequisites, generation/lease and idempotent command IDs.
+- Restore picking up/placing the beer and the original Lucas offer/delivery;
+  mission state, coins and item holder/pose survive travel/logout/server restart.
+- The original street chicken is a personal companion per character, consistent
+  with ADR007's acquisition/checkpoint contract. Mount only within 2.2m on ground;
+  dismount safely, preserve x1.8 speed without stacking, carry the recruited chicken
+  through travel/salon, and replicate riding visuals to other players. Mounted,
+  acquired and parked state are durable. Unacquired chickens remain at the authored
+  street start. No trading, stealing or shared-companion ownership system is added.
+- Retain modal/input locks, touch usability, canonical rider identity/idle and
+  independent progress for test/test2. No client-reported coins/completion/speed.
+- Additive migration, backend transaction/idempotency tests, actual network quest/
+  mount/reconnect and two-player checks, native comparison and Web export required.
+  Physical iPhone visual acceptance is separate. Surf arcade is not a mission and
+  its multiplayer reward validation is outside this bounded repair.
+
+Local verification, 2026-11-29: the account client restores the errand, bag and
+mount. A second account observes the rider while retaining independent progress.
+The salon host has a special greeting for a mounted visitor, hinted at by Narci.
+The HTTP/WebSocket route exercised pickup, mount/dismount, travel, reconnect,
+delivery and the salon greeting. Migration 0005 joins the additive gameplay
+and username histories. Physical device review and publication remain open.
+
 ## Current increment — two-player presence, 2026-10-19
 
 Developer authorized visible online players and a second independent `test2:test2`

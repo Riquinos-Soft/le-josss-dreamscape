@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Account, Authority, Character, GameTicket
+from .models import Account, Authority, Character, CharacterItem, GameTicket
 from .views import character_json
 from .places import valid_position
 
@@ -88,6 +88,8 @@ def consume(request, data):
     character.checkpoint_sequence = 0
     character.active_session = ticket.session_key
     character.save(update_fields=["generation", "checkpoint_sequence", "active_session"])
+    CharacterItem.objects.get_or_create(character=character, spawn_key="jacobo_beer",
+                                       defaults={"position": [5.5, 2.4436, .8]})
     ticket.delete()
     return JsonResponse(character_json(character))
 
@@ -111,6 +113,12 @@ def checkpoint(request, data):
     # Only the trusted Godot authority supplies positions, after floor/collision validation.
     character.position = position
     character.place = place
+    if character.mount_owned and (character.mounted or data.get("carry_mount") is True):
+        character.mount_place = place
+        parked = data.get("mount_position", position)
+        if not valid_position(parked, place) or sum((a - b) ** 2 for a, b in zip(parked, position)) > 4:
+            raise ValueError()
+        character.mount_position = position if character.mounted else parked
     character.checkpoint_sequence = sequence
     character.revision += 1
     character.save()

@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetCompleteView
 from django.urls import path, re_path
 from django.views.static import serve
-from accounts import views, authority
+from accounts import views, authority, progress
 
 urlpatterns = [
     path("", views.entry, name="entry"), path("register/", views.register, name="register"),
@@ -14,6 +14,7 @@ urlpatterns = [
     path("logout/", views.sign_out, name="logout"), path("api/ticket/", views.ticket),
     path("internal/start/", authority.start), path("internal/heartbeat/", authority.heartbeat),
     path("internal/consume/", authority.consume), path("internal/checkpoint/", authority.checkpoint),
+    path("internal/action/", progress.action),
 ]
 if settings.DEBUG:
     urlpatterns += [re_path(r"^game/(?P<path>.*)$", serve, {"document_root": settings.GAME_EXPORT_DIR}),

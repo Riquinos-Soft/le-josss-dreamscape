@@ -15,6 +15,7 @@ var next_heartbeat := 0
 var lease_until := 0
 var snapshot_elapsed := 0.0
 var zones := {}
+var progress := preload("res://v2/network/progress_actions.gd").new(self)
 
 
 func _ready() -> void:
@@ -172,6 +173,7 @@ func poll_peer(peer: Dictionary, now: int) -> void:
 			or peer.leaving
 			or peer.get("travelling", false)
 			or peer.has("speaker")
+			or peer.get("progress_pending", false)
 		):
 			peer.actor.set_movement_intent(Vector3.ZERO)
 		var position: Vector3 = peer.actor.position
@@ -181,6 +183,8 @@ func poll_peer(peer: Dictionary, now: int) -> void:
 			peer.facing_motion = motion.normalized()
 		if peer.actor.is_on_floor() and Destinations.valid_position(peer.character.place, position):
 			peer.safe = position
+		if peer.get("needs_mount_reset", false) and not peer.busy:
+			reset_companion(peer)
 		if not peer.busy and not peer.leaving and not peer.get("travelling", false):
 			check_passages(peer)
 		if (now >= peer.next_save or peer.leaving) and not peer.busy:
@@ -204,7 +208,9 @@ func handle_message(peer: Dictionary, message: Dictionary, now: int) -> void:
 		"travel":
 			request_travel(peer, message.get("destination"))
 		"talk":
-			request_talk(peer, message.get("speaker"))
+			request_talk(peer, message.get("speaker"), message.get("command_id", ""))
+		"pickup", "place", "mount", "dismount":
+			progress.handle(peer, message)
 		"talk_end":
 			release_speaker(peer)
 		_:
@@ -226,6 +232,8 @@ func admit(peer: Dictionary, ticket: String) -> void:
 	actor.position = Vector3(result.position[0], result.position[1], result.position[2])
 	zones[result.place].add_child(actor)
 	peer.actor = actor
+	actor.movement_speed_multiplier = 1.8 if result.mount.mounted else 1.0
+	actor.respawned.connect(func(): reset_companion(peer))
 	peer.safe = actor.position
 	actor.spawn_position = actor.position
 	send(peer, {"type": "welcome", "character": result})
@@ -241,7 +249,9 @@ func save_peer(peer: Dictionary, travelled := false) -> void:
 			"generation": peer.character.generation,
 			"sequence": peer.save_sequence,
 			"position": vector_array(peer.safe),
-			"place": peer.character.place
+			"place": peer.character.place,
+			"carry_mount": travelled,
+			"mount_position": vector_array(progress.parking_point(peer) if travelled else peer.safe)
 		}
 	)
 	peer.busy = false
@@ -251,6 +261,7 @@ func save_peer(peer: Dictionary, travelled := false) -> void:
 	if result.has("error"):
 		fail_peer(peer, result.error)
 	else:
+		peer.character = result
 		send(peer, {"type": "saved", "revision": result.revision, "saved_at": result.saved_at})
 		if travelled:
 			peer.travelling = false
@@ -260,7 +271,8 @@ func save_peer(peer: Dictionary, travelled := false) -> void:
 					"type": "travelled",
 					"place": result.place,
 					"position": result.position,
-					"saved_at": result.saved_at
+					"saved_at": result.saved_at,
+					"character": result
 				}
 			)
 		if peer.leaving:
@@ -322,12 +334,17 @@ func player_states(observer: Dictionary) -> Dictionary:
 			continue
 		var motion: Vector3 = peer.actor.get_real_velocity()
 		motion.y = 0
+		var mount: Dictionary = peer.character.mount
+		var visible_mount := {}
+		if mount.owned and mount.place == observer.character.place:
+			visible_mount = {"mounted": mount.mounted, "position": mount.position}
 		result[peer.character.id] = {
 			"name": peer.character.name,
 			"appearance": peer.character.appearance,
 			"position": vector_array(peer.actor.position),
 			"direction": vector_array(peer.get("facing_motion", Vector3.BACK)),
-			"walking": motion.length() > 0.06
+			"walking": motion.length() > 0.06,
+			"mount": visible_mount
 		}
 	return result
 
@@ -391,11 +408,14 @@ func check_passages(peer: Dictionary) -> void:
 			return
 
 
-func request_talk(peer: Dictionary, speaker: Variant) -> void:
+func request_talk(peer: Dictionary, speaker: Variant, command_id: Variant = "") -> void:
 	if peer.actor == null:
 		fail_peer(peer, "authentication_required")
 		return
 	if peer.get("travelling", false) or peer.leaving or peer.has("speaker"):
+		return
+	if peer.busy:
+		send(peer, {"type": "talk_error", "error": "busy"})
 		return
 	if not speaker is String or speaker not in Destinations.SPEAKERS[peer.character.place]:
 		send(peer, {"type": "talk_error", "error": "unknown_speaker"})
@@ -408,16 +428,34 @@ func request_talk(peer: Dictionary, speaker: Variant) -> void:
 	npc.set_conversation_active(true)
 	peer.actor.set_movement_intent(Vector3.ZERO)
 	var pages: Array = []
-	if npc.has_method("next_dialogue_pages"):
-		pages = npc.next_dialogue_pages()
-	elif not npc.dialogue_pages.is_empty():
-		pages.assign(npc.dialogue_pages)
-	else:
-		var previous := int(npc.get_meta("history_index", -1))
-		var chosen := History.choose_dialogue(previous)
-		npc.set_meta("history_index", chosen)
-		pages = History.DIALOGUES[chosen]
+	if speaker == "LucasMaconheiro":
+		if command_id == "":
+			command_id = Crypto.new().generate_random_bytes(16).hex_encode()
+		var result: Dictionary = await progress.run(peer, "quest_talk", {}, command_id)
+		if result.has("error"):
+			release_speaker(peer)
+			send(peer, {"type": "talk_error", "error": result.error})
+			return
+		pages = result.get("pages", [])
+	if speaker == "Salon/BraisAnfitrion" and peer.character.mount.mounted:
+		pages = [
+			"¡Dona Pita! Perdoe, non a recoñecín sen a coroa.",
+			"A ti te he visto en la lista de invitados. A ella, en el retrato de familia."
+		]
+	if pages.is_empty():
+		pages = resident_pages(npc)
 	send(peer, {"type": "talked", "speaker": speaker, "pages": pages})
+
+
+func resident_pages(npc: Node3D) -> Array:
+	if npc.has_method("next_dialogue_pages"):
+		return npc.next_dialogue_pages()
+	if not npc.dialogue_pages.is_empty():
+		return Array(npc.dialogue_pages)
+	var previous := int(npc.get_meta("history_index", -1))
+	var chosen := History.choose_dialogue(previous)
+	npc.set_meta("history_index", chosen)
+	return History.DIALOGUES[chosen]
 
 
 func release_speaker(peer: Dictionary) -> void:
@@ -443,7 +481,7 @@ func apply_move(peer: Dictionary, message: Dictionary, now: int) -> void:
 	if peer.actor == null:
 		fail_peer(peer, "authentication_required")
 		return
-	if peer.get("travelling", false) or peer.has("speaker"):
+	if peer.get("travelling", false) or peer.has("speaker") or peer.get("progress_pending", false):
 		return
 	var value: Variant = message.get("intent")
 	var sequence: Variant = message.get("sequence")
@@ -464,3 +502,21 @@ func apply_move(peer: Dictionary, message: Dictionary, now: int) -> void:
 	peer.last_sequence = sequence
 	peer.last_input = now
 	peer.actor.set_movement_intent(intent)
+
+
+func reset_companion(peer: Dictionary) -> void:
+	if peer.failed or not peer.character.mount.owned:
+		return
+	if peer.busy:
+		peer.needs_mount_reset = true
+		return
+	peer.needs_mount_reset = false
+	progress.run(
+		peer,
+		"respawn_mount",
+		{
+			"actor_position": vector_array(peer.actor.position),
+			"position": vector_array(peer.actor.position)
+		},
+		Crypto.new().generate_random_bytes(16).hex_encode()
+	)

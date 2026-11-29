@@ -184,7 +184,14 @@ def sign_out(request):
 def character_json(character):
     return {"id": str(character.id), "name": character.name, "appearance": character.appearance,
             "place": character.place, "position": character.position, "revision": character.revision,
-            "generation": character.generation, "saved_at": character.saved_at.isoformat()}
+            "generation": character.generation, "saved_at": character.saved_at.isoformat(),
+            "quest": {"started": character.beer_started, "completed": character.beer_completed},
+            "coins": character.coins,
+            "mount": {"owned": character.mount_owned, "mounted": character.mounted,
+                      "place": character.mount_place, "position": character.mount_position},
+            "items": [{"id": str(item.id), "kind": item.kind, "holder": item.holder, "slot": item.slot,
+                       "place": item.place, "position": item.position, "yaw": item.yaw}
+                      for item in character.items.order_by("id")]}
 
 
 @require_POST

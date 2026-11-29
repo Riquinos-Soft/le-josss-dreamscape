@@ -72,7 +72,7 @@ def receive(ws, wanted):
     while time.monotonic() < deadline:
         message = json.loads(ws.recv(timeout=10))
         if message["type"] == wanted: return message
-        assert message["type"] != "error", message
+        assert message["type"] not in ("error", "action_error"), message
     raise AssertionError("Missing " + wanted)
 
 def send(ws, kind, **payload):
@@ -107,7 +107,7 @@ def exercise_presence(stack, client, jar, ws, character):
                 return snapshot
         raise AssertionError("Remote presence did not converge")
 
-    public = {"name", "appearance", "position", "direction", "walking"}
+    public = {"name", "appearance", "position", "direction", "walking", "mount"}
     first_view = presence(ws, other["id"])
     second_view = presence(other_ws, character["id"])
     assert set(first_view["players"]) == {other["id"]}
@@ -116,6 +116,7 @@ def exercise_presence(stack, client, jar, ws, character):
     assert set(second_view["players"][character["id"]]) == public
     assert first_view["players"][other["id"]]["appearance"] == other["appearance"]
     assert second_view["players"][character["id"]]["appearance"] == character["appearance"]
+    assert first_view["players"][other["id"]]["mount"] == {}
     start = other["position"]
     sequence = 1
     # A forged actor ID and position cannot move the observer's character.
@@ -214,6 +215,52 @@ def exercise_world(stack, client, jar, ws, character):
                 move([dx / max(length, .01), dz / max(length, .01)])
         raise AssertionError(("Portal did not commit", state["position"]))
 
+    def action(kind, **payload):
+        command_id = uuid.uuid4().hex
+        for _ in range(8):
+            send(ws, kind, command_id=command_id, **payload)
+            while True:
+                packet = json.loads(ws.recv(timeout=5))
+                if packet["type"] == "progress":
+                    assert packet["command_id"] == command_id
+                    return packet["character"]
+                if packet["type"] == "action_error":
+                    assert packet["error"] in ("busy", "unsafe_ground"), packet
+                    time.sleep(.12)
+                    break
+                assert packet["type"] != "error", packet
+        raise AssertionError(("Action stayed busy", kind))
+
+    def talk_to_lucas():
+        deadline = time.monotonic() + 9
+        while time.monotonic() < deadline:
+            snapshot = receive(ws, "snapshot")
+            x, _, z = snapshot["npcs"]["LucasMaconheiro"]["position"]
+            px, _, pz = snapshot["position"]
+            dx, dz = x - px, z - pz
+            distance = math.hypot(dx, dz)
+            if distance > 1.65:
+                move([dx / distance, dz / distance])
+                continue
+            move([0, 0])
+            send(ws, "talk", speaker="LucasMaconheiro", command_id=uuid.uuid4().hex)
+            progress = None
+            while True:
+                msg = json.loads(ws.recv(timeout=5))
+                if msg["type"] == "progress":
+                    progress = msg["character"]
+                elif msg["type"] == "talked":
+                    assert progress is not None and msg["pages"]
+                    send(ws, "talk_end")
+                    state["position"] = snapshot["position"]
+                    return progress
+                elif msg["type"] == "talk_error":
+                    assert msg["error"] in ("out_of_reach", "busy")
+                    break
+                else:
+                    assert msg["type"] not in ("error", "action_error"), msg
+        raise AssertionError("Could not reach Lucas on his garden patrol")
+
     send(ws, "travel", destination="home")
     assert receive(ws, "travel_error")["error"] == "unknown_destination"
     send(ws, "travel", destination="scandale")
@@ -231,6 +278,8 @@ def exercise_world(stack, client, jar, ws, character):
             break
     else:
         raise AssertionError("Lucas Maconheiro patrol is frozen")
+    assert talk_to_lucas()["quest"] == {"started": True, "completed": False}
+    walk_to(9.6, 3.0)
     for x, z in [
         (8.4, 15.6),
         (8.4, 10.8),
@@ -258,7 +307,27 @@ def exercise_world(stack, client, jar, ws, character):
     ]:
         walk_to(x, z)
     walk_to(7.2, -4.8)
-    travel("street")
+    street = travel("street")["character"]
+    beer = street["items"][0]["id"]
+    walk_to(4.9, .7)
+    assert action("pickup", item_id=beer)["items"][0]["holder"] == "bag"
+    chicken_route = [(.5, 5), (-1, 10), (-2.5, 15), (-3.3, 20), (-4.8, 25), (-6.5, 29)]
+    for x, z in chicken_route:
+        walk_to(x * 1.45, z * 1.45)
+    assert action("mount")["mount"]["mounted"]
+    assert not action("dismount")["mount"]["mounted"]
+    assert action("mount")["mount"]["mounted"]
+    observer, cookies = login("test2")
+    spectator, independent, _ = join(stack, observer, cookies)
+    assert not independent["mount"]["owned"] and not independent["quest"]["started"]
+    visible = receive(spectator, "snapshot")["players"][character["id"]]
+    assert visible["mount"]["mounted"] and set(visible["mount"]) == {"mounted", "position"}
+    send(spectator, "leave")
+    receive(spectator, "left")
+    spectator.close()
+    for x, z in reversed(chicken_route[:-1]):
+        walk_to(x * 1.45, z * 1.45)
+    walk_to(4.35, 0)
     for x, z in [(4.2, -5), (4.1, -10), (3.5, -15), (2.5, -20), (2.5, -25), (2.5, -30)]:
         walk_to(x * 1.45, z * 1.45)
     travel("scandale")
@@ -278,13 +347,26 @@ def exercise_world(stack, client, jar, ws, character):
     ws.close()
     ws, resumed, _ = join(stack, client, jar)
     assert resumed["id"] == character["id"] and resumed["appearance"] == character["appearance"]
-    assert resumed["place"] == "scandale"
+    assert resumed["place"] == "scandale" and resumed["mount"]["mounted"]
+    assert resumed["items"][0]["id"] == beer and resumed["items"][0]["holder"] == "bag"
     assert all(abs(a-b) < .02 for a, b in zip(resumed["position"], state["position"]))
     state.update(sequence=0, position=resumed["position"])
     walk_to(1, -.5)
     walk_to(1, 3.5)
     walk_to(0, 4.6)
     travel("lourizan")
+    delivered = talk_to_lucas()
+    assert delivered["coins"] == 20 and delivered["quest"]["completed"]
+    assert delivered["items"][0]["holder"] == "consumed"
+    for x, z in [(9.6, 6), (8.4, 10.8), (4.2, 10.8), (.6, 10.8)]:
+        walk_to(x, z)
+    cross_portal(-2.82, 4.56, True)
+    walk_to(-88.3, 5.8)
+    send(ws, "talk", speaker="Salon/BraisAnfitrion")
+    assert "Dona Pita" in receive(ws, "talked")["pages"][0]
+    send(ws, "talk_end")
+    print("PASS: independent observer sees mounted rider and salon host recognizes the chicken.")
+    print("PASS: Lucas offer, street pickup, mount/dismount, mounted travel and reconnect, one-time delivery.")
     print("PASS: server-validated exits, street/Scandale/Pazo travel, salon entry/return and Brais,")
     print("all NPC spawns,")
     print("Casa/forged destinations rejected, reachable non-repeating bartender dialogue,")

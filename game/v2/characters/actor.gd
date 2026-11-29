@@ -7,6 +7,7 @@ const SPEED := 4.0
 const STEP_HEIGHT := 0.25
 var movement_intent := Vector3.ZERO
 var spawn_position := Vector3.ZERO
+var movement_speed_multiplier := 1.0
 
 
 func _ready() -> void:
@@ -33,8 +34,8 @@ func _physics_process(delta: float) -> void:
 	if position.y < -5.0:
 		respawn()
 		return
-	velocity.x = movement_intent.x * SPEED
-	velocity.z = movement_intent.z * SPEED
+	velocity.x = movement_intent.x * SPEED * movement_speed_multiplier
+	velocity.z = movement_intent.z * SPEED * movement_speed_multiplier
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	if is_on_floor():
