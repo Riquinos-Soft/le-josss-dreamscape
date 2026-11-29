@@ -51,7 +51,7 @@ func _ready() -> void:
 	call_deferred("ground_home")
 
 
-func make_frames() -> SpriteFrames:
+static func make_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for direction in ROWS:

@@ -3,6 +3,7 @@ PYTHON ?= python3
 
 TESTS := \
 	test_camera_mode.gd \
+	test_account_progress.gd \
 	test_online_players.gd \
 	test_scandale.gd \
 	test_v2_appearance.gd \

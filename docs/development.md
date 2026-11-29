@@ -239,6 +239,32 @@ configuration and authentication were preserved, not exercised or deployed by
 this PR. Physical iPhone 16 Pro + Chrome and developer art acceptance remain open.
 
 
+## Beer errand and chicken restored online — 2026-11-29
+
+Developer authorized finishing and deploying the 2026-10-19 repair. Integrated onto
+`origin/main` (username signup, beta entry, camera, arrival portal): additive
+migration renumbered `0005_gameplay_progress` after deployed `0004`; camera/
+facing and mount/rider changes merged in `session.gd` and `remote_players.gd`.
+Per-character beer/coins/chicken state, stable UUID item holders/slots and command
+receipts; trusted Godot checks reach/ground/line of sight before the private
+transactional action API. No past completion/balance was invented or reset.
+
+Checks on the integrated tree:
+- `python3 tools/account_dev.py build/account-venv/bin/python backend/manage.py test accounts --verbosity 1`:
+  34 tests pass; `makemigrations --check` reports no changes.
+- All 27 Godot suites pass headless (Godot 4.7.2), including account progress (20)
+  and camera (61); `gdformat --check`, `gdlint` and `check_docs` clean.
+- `tools/test_account_roundtrip.py` (real HTTP/WebSocket/PostgreSQL/Godot) passes,
+  now including `exercise_progress`: invalid/duplicate pickup, beer to bag slot 0,
+  out-of-reach mount refused, walk the authored street to the chicken, mount/
+  dismount/remount, mounted travel to Lourizán, Lucas offer then one-time 20-coin
+  delivery, and reconnect resume of quest, coins and companion. One earlier local
+  run (and one on untouched `origin/main`) timed out on the salon route; the next
+  full run passed, so treat that route as intermittent locally.
+- Native captures `build/verification/progress/{mission-bag,chicken-parked,chicken-rider}.png`
+  show the original bag, bottle, chicken sheet and canonical Joss rider.
+Physical iPhone and developer art review remain pending.
+
 ## Online presence published on OVH — 2026-10-19
 
 Developer explicitly authorized push/deployment. CI run 39177946492 passed all

@@ -72,7 +72,7 @@ def receive(ws, wanted):
     while time.monotonic() < deadline:
         message = json.loads(ws.recv(timeout=10))
         if message["type"] == wanted: return message
-        assert message["type"] != "error", message
+        assert message["type"] not in ("error", "action_error"), message
     raise AssertionError("Missing " + wanted)
 
 def send(ws, kind, **payload):
@@ -107,7 +107,7 @@ def exercise_presence(stack, client, jar, ws, character):
                 return snapshot
         raise AssertionError("Remote presence did not converge")
 
-    public = {"name", "appearance", "position", "direction", "walking"}
+    public = {"name", "appearance", "position", "direction", "walking", "mount"}
     first_view = presence(ws, other["id"])
     second_view = presence(other_ws, character["id"])
     assert set(first_view["players"]) == {other["id"]}
@@ -291,6 +291,131 @@ def exercise_world(stack, client, jar, ws, character):
     print("and fresh-connection destination/position/identity/appearance resume.")
     return ws
 
+def exercise_progress(stack, client, jar, ws, character):
+    """Durable beer errand and companion through real intents, reach checks and reconnects."""
+    state = {"sequence": 0, "position": character["position"], "trail": []}
+    assert character["quest"] == {"started": False, "completed": False} and character["coins"] == 0
+    assert not character["mount"]["owned"]
+    beer = next(item for item in character["items"] if item["kind"] == "birra_dreamscape")
+    assert beer["holder"] == "world" and beer["place"] == "street"
+
+    def move(intent):
+        state["sequence"] += 1
+        send(ws, "move", sequence=state["sequence"], intent=intent)
+
+    def walk_to(x, z, timeout=20, near=.22):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            px, _, pz = state["position"]
+            distance = math.hypot(x - px, z - pz)
+            if distance < near:
+                move([0, 0])
+                state["position"] = receive(ws, "snapshot")["position"]
+                return
+            scale = min(1, distance * 2) / distance
+            move([(x - px) * scale, (z - pz) * scale])
+            state["position"] = receive(ws, "snapshot")["position"]
+        raise AssertionError(("Route blocked", state["position"], [x, z]))
+
+    def act(kind, **payload):
+        command = uuid.uuid4().hex
+        send(ws, kind, command_id=command, **payload)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            message = json.loads(ws.recv(timeout=10))
+            if message["type"] in ("progress", "action_error"):
+                message.pop("version", None)
+                return message, command
+            assert message["type"] != "error", message
+        raise AssertionError("Missing progress for " + kind)
+
+    def talk_lucas():
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            guide = receive(ws, "snapshot")["npcs"]["LucasMaconheiro"]["position"]
+            px, _, pz = state["position"]
+            if math.hypot(guide[0] - px, guide[2] - pz) < 1.4:
+                move([0, 0])
+                send(ws, "talk", speaker="LucasMaconheiro")
+                while True:
+                    message = json.loads(ws.recv(timeout=10))
+                    if message["type"] == "progress":
+                        latest["character"] = message["character"]
+                    elif message["type"] == "talked":
+                        send(ws, "talk_end")
+                        return message["pages"]
+                    elif message["type"] == "talk_error":
+                        break
+                    else:
+                        assert message["type"] != "error", message
+                continue
+            distance = math.hypot(guide[0] - px, guide[2] - pz)
+            move([(guide[0] - px) / distance, (guide[2] - pz) / distance])
+            state["position"] = receive(ws, "snapshot")["position"]
+            state["trail"].append(state["position"])
+        raise AssertionError(("Lucas unreachable", state["position"]))
+
+    latest = {"character": character}
+    for x, z in [(8.4, 15.6), (8.4, 10.8), (8.0, 9.0), (8.0, -4.0), (6.0, -4.0), (7.2, -4.8)]:
+        walk_to(x, z)
+    send(ws, "travel", destination="street")
+    state["position"] = receive(ws, "travelled")["position"]
+    message, _ = act("pickup", item_id=str(uuid.uuid4()))
+    assert message == {"type": "action_error", "error": "item_unavailable"}, message
+    message, command = act("pickup", item_id=beer["id"])
+    assert message["type"] == "progress", message
+    held = next(item for item in message["character"]["items"] if item["id"] == beer["id"])
+    assert held["holder"] == "bag" and held["slot"] == 0
+    replay, _ = act("pickup", item_id=beer["id"])
+    assert replay == {"type": "action_error", "error": "item_unavailable"}, replay
+    # The chicken waits at the far end of the street; riding is refused until within reach.
+    message, _ = act("mount")
+    assert message == {"type": "action_error", "error": "out_of_reach"}, message
+    # Authored street centerline (scene units are scaled by 1.45 in the account world).
+    centerline = [(x * 1.45, z * 1.45) for x, z in [(0.5, 5), (-1.0, 10), (-2.5, 15), (-3.3, 20), (-4.8, 25)]]
+    for x, z in centerline + [(-6.2 * 1.45, 28 * 1.45)]:
+        walk_to(x, z, timeout=30)
+    message, _ = act("mount")
+    assert message["type"] == "progress" and message["character"]["mount"]["mounted"], message
+    walk_to(*centerline[-1])
+    message, _ = act("dismount")
+    assert message["type"] == "progress" and not message["character"]["mount"]["mounted"], message
+    parked = message["character"]["mount"]["position"]
+    assert math.dist(parked, state["position"]) <= 2
+    message, _ = act("mount")
+    assert message["type"] == "progress" and message["character"]["mount"]["mounted"], message
+    for x, z in list(reversed(centerline)) + [(4.35, 0), (4.2 * 1.45, -5 * 1.45), (4.1 * 1.45, -10 * 1.45),
+                 (3.5 * 1.45, -15 * 1.45), (2.5 * 1.45, -20 * 1.45), (2.5 * 1.45, -25 * 1.45), (2.5 * 1.45, -30 * 1.45)]:
+        walk_to(x, z, timeout=30)
+    send(ws, "travel", destination="lourizan")
+    arrived = receive(ws, "travelled")
+    state["position"] = arrived["position"]
+    assert arrived["character"]["mount"] | {"position": None} == {
+        "owned": True, "mounted": True, "place": "lourizan", "position": None}
+    assert talk_lucas()
+    assert latest["character"]["quest"] == {"started": True, "completed": False}
+    assert talk_lucas()
+    assert latest["character"]["quest"]["completed"] and latest["character"]["coins"] == 20
+    consumed = next(item for item in latest["character"]["items"] if item["id"] == beer["id"])
+    assert consumed["holder"] == "consumed"
+    talk_lucas()
+    assert latest["character"]["coins"] == 20
+    send(ws, "leave")
+    receive(ws, "left")
+    ws.close()
+    ws, resumed, _ = join(stack, client, jar)
+    assert resumed["coins"] == 20 and resumed["quest"] == {"started": True, "completed": True}
+    assert resumed["mount"]["owned"] and resumed["mount"]["mounted"] and resumed["mount"]["place"] == "lourizan"
+    state.update(sequence=0, position=resumed["position"])
+    message, _ = act("dismount")
+    assert message["type"] == "progress" and not message["character"]["mount"]["mounted"], message
+    for x, z in [(x, z) for x, _, z in reversed(state["trail"])][::4] + [(9.6, 0)]:
+        walk_to(x, z, near=.5)
+    print("PASS: beer pickup/replay rejection, far chicken reach check, mount/dismount/remount, mounted travel,")
+    print("Lucas offer and one-time 20-coin delivery, and reconnect resume of quest, coins and companion.")
+    return ws
+
+
 admin = psycopg.connect(dbname="postgres", autocommit=True)
 admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
 try:
@@ -352,6 +477,7 @@ try:
         assert edited["id"] == final["id"] and edited["appearance"]["hair"] == "short"
         assert edited["name"] == "Viajero Nuevo"
         assert all(abs(a - b) < .01 for a, b in zip(edited["position"], final["position"]))
+        edited_ws = exercise_progress(stack, fresh, fresh_jar, edited_ws, edited)
         exercise_presence(stack, fresh, fresh_jar, edited_ws, edited)
         edited_ws = exercise_world(stack, fresh, fresh_jar, edited_ws, edited)
         send(edited_ws, "leave")

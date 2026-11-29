@@ -58,6 +58,7 @@ func _ready() -> void:
 	talk_button.pressed.connect(request_talk)
 	actions.add_child(talk_button)
 	get_viewport().size_changed.connect(_fit_actions)
+	actions.minimum_size_changed.connect(_fit_actions)
 	_fit_actions()
 	load_place("lourizan")
 
@@ -133,7 +134,11 @@ func _process(delta: float) -> void:
 		npc_prompt(location.get_node(path), path)
 	refresh_controls()
 	var show_actions: bool = (
-		session.admitted and not map_ui.is_open and not dialogue.is_open and not pending
+		session.admitted
+		and not map_ui.is_open
+		and not dialogue.is_open
+		and not pending
+		and not progress_modal()
 	)
 	feedback.visible = show_actions and feedback.text != ""
 	map_button.visible = show_actions and at_exit()
@@ -143,7 +148,7 @@ func _process(delta: float) -> void:
 		talk_button.tooltip_text = location.get_node(nearest).speaker_name
 	map_ui.show_prompt(show_actions and at_exit())
 	map_ui.prompt.hide()
-	if not session.admitted or map_ui.is_open or dialogue.is_open or pending:
+	if not session.admitted or map_ui.is_open or dialogue.is_open or pending or progress_modal():
 		map_ui.guide.hide()
 		map_ui.prompt.hide()
 		return
@@ -190,7 +195,9 @@ func at_exit() -> bool:
 
 
 func refresh_controls() -> void:
-	var locked: bool = not session.admitted or map_ui.is_open or dialogue.is_open or pending
+	var locked: bool = (
+		not session.admitted or map_ui.is_open or dialogue.is_open or pending or progress_modal()
+	)
 	if locked == controls_locked:
 		return
 	controls_locked = locked
@@ -210,7 +217,7 @@ func reset_interactions() -> void:
 
 
 func open_map() -> void:
-	if not session.admitted or dialogue.is_open or pending or not at_exit():
+	if not session.admitted or dialogue.is_open or pending or progress_modal() or not at_exit():
 		return
 	map_ui.open_map(session.current_id)
 	refresh_controls()
@@ -237,7 +244,7 @@ func request_talk() -> void:
 	feedback.text = ""
 	pending = true
 	refresh_controls()
-	session.send({"type": "talk", "speaker": nearest})
+	session.send({"type": "talk", "speaker": nearest, "command_id": session.command_id()})
 
 
 func close_conversation() -> void:
@@ -297,7 +304,7 @@ func handle(message: Dictionary) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo() or progress_modal():
 		return
 	if event.physical_keycode == KEY_M:
 		if map_ui.is_open:
@@ -305,12 +312,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		else:
 			open_map()
 	elif event.physical_keycode == KEY_E:
-		request_talk()
+		if session.progress_view != null and session.progress_view.near_item != "":
+			session.progress_view.pickup()
+		else:
+			request_talk()
 	elif event.physical_keycode == KEY_ESCAPE:
 		if dialogue.is_open:
 			dialogue.close()
 		else:
 			close_map()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func progress_modal() -> bool:
+	return session.progress_view != null and session.progress_view.is_modal()
 
 
 func _fit_actions() -> void:
@@ -320,7 +337,8 @@ func _fit_actions() -> void:
 	actions.theme = theme
 	actions.offset_left = -270 * unit
 	actions.offset_right = -20 * unit
-	actions.offset_top = -150 * unit
+	actions.offset_top = -maxf(150 * unit, actions.get_combined_minimum_size().y + 20 * unit)
 	actions.offset_bottom = -20 * unit
-	map_button.custom_minimum_size.y = 48 * unit
-	talk_button.custom_minimum_size.y = 48 * unit
+	for child in actions.get_children():
+		if child is Button:
+			child.custom_minimum_size.y = 48 * unit

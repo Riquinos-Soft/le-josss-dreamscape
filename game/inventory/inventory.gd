@@ -40,6 +40,12 @@ func occupied_count() -> int:
 	return CAPACITY - _slots.count(null)
 
 
+func restore_slots(values: Array[Item]) -> void:
+	assert(values.size() == CAPACITY)
+	_slots.assign(values)
+	changed.emit()
+
+
 func put(value: Item) -> bool:
 	if value == null or find_item(value) != -1:
 		return false

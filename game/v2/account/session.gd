@@ -30,6 +30,7 @@ var last_packet := 0
 var connection_started := false
 var world_view: Node3D
 var remote_players: Node3D
+var progress_view: Node3D
 
 
 func _ready() -> void:
@@ -95,6 +96,9 @@ func _ready() -> void:
 	camera_mode.session = self
 	add_child(camera_mode)
 	world_facing = camera_mode.world_from_facing(facing)
+	progress_view = preload("res://v2/account/progress_view.gd").new()
+	progress_view.session = self
+	add_child(progress_view)
 	if OS.has_feature("web"):
 		(
 			JavaScriptBridge
@@ -156,7 +160,7 @@ func present_motion(movement: Vector3) -> void:
 	if walking or camera_mode.enabled or reorient_pending:
 		facing = DirectionalAnimation.resolve_facing(world_facing, camera, facing, was_walking)
 	reorient_pending = false
-	DirectionalAnimation.play_direction(presenter, facing, walking)
+	DirectionalAnimation.play_direction(presenter, facing, walking and not presenter.riding)
 
 
 func poll_parent() -> void:
@@ -225,6 +229,7 @@ func handle_packet(message: Dictionary) -> void:
 			camera_mode.snap_to_target()
 			actor.visible = true
 			admitted = true
+			progress_view.apply_state(character)
 			world_view.refresh_controls()
 			notify_parent({"type": "joined", "saved_at": character.saved_at})
 		"snapshot":
@@ -240,6 +245,10 @@ func handle_packet(message: Dictionary) -> void:
 			actor.reset_physics_interpolation()
 			camera_rig.snap_to_target()
 			camera_mode.snap_to_target()
+			if message.has("character"):
+				progress_view.apply_state(message.character)
+		"progress", "action_error":
+			progress_view.handle(message)
 		"travel_error", "talked", "talk_error":
 			world_view.handle(message)
 		"saved":
@@ -249,6 +258,7 @@ func handle_packet(message: Dictionary) -> void:
 			socket.close(1000, "saved")
 			connection_started = false
 			admitted = false
+			progress_view.reset_ui()
 			notify_parent(message)
 		"error":
 			connection_error(message.error)
@@ -258,6 +268,7 @@ func connection_error(reason: String) -> void:
 	remote_players.clear()
 	connection_started = false
 	admitted = false
+	progress_view.reset_ui()
 	world_view.reset_interactions()
 	input_adapter.clear_input()
 	input_adapter.set_physics_process(false)
@@ -285,3 +296,7 @@ func notify_parent(data: Dictionary) -> void:
 
 func to_vector(value: Array) -> Vector3:
 	return Vector3(value[0], value[1], value[2])
+
+
+func command_id() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()
