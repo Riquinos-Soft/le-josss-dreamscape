@@ -1,18 +1,35 @@
-{% extends 'accounts/base.html' %}{% load static %}{% block content %}
-<p class="eyebrow">LE JOSSS · DREAMSCAPE</p>
-<h1>{% if register %}Crear cuenta{% else %}Vuelve a tu mundo{% endif %}</h1>
-<p class="muted">{% if register %}Elige un usuario y una contraseña. No necesitas correo ni verificar la cuenta.{% else %}Tu personaje te espera donde lo dejaste.{% endif %}</p>
-{% if not register %}
-<section class="beta-access" aria-labelledby="beta-title">
-  <div><h2 id="beta-title">Acceso a la beta</h2>
-    <p>Usuario: <code>beta</code> <span>Contraseña: <code>beta</code></span></p>
-  </div>
-  <button type="button" id="use-beta" class="secondary">Usar cuenta beta</button>
-  <p class="beta-note">Cuenta pública con un personaje compartido. Solo una persona puede jugar con ella a la vez: si entra otra, se cerrará la sesión de juego anterior. Para jugar juntos, usad cuentas distintas. No guardes datos personales en esta cuenta.</p>
-</section>
-<script src="{% static 'accounts/beta.js' %}" defer></script>
-{% endif %}
-<form method="post" class="credentials">{% csrf_token %}{{ form.as_p }}<button type="submit">{% if register %}Registrarme{% else %}Entrar{% endif %}</button></form>
-<p class="muted">Las cuentas creadas sin correo no tienen recuperación por email. Conserva tu contraseña.</p>
-<nav>{% if register %}<a href="/">Ya tengo cuenta</a>{% else %}<a href="/register/">Crear cuenta</a><a href="/recover/">Recuperar contraseña</a>{% endif %}</nav>
+{% extends 'accounts/base.html' %}{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'accounts/entry.css' %}"><link rel="preload" as="image" href="{% static 'accounts/scene/dream_castles.png' %}">{% endblock %}
+{% block body_class %}arrival{% endblock %}
+{% block scene %}<div class="scene" aria-hidden="true" style="--sky:url('{% static 'accounts/scene/dream_castles.png' %}');--joss:url('{% static 'accounts/scene/joss_right.png' %}');--lucas:url('{% static 'accounts/scene/lucas_right.png' %}');--chicken:url('{% static 'accounts/scene/chicken_left.png' %}')">
+  <div class="sky"></div><div class="veil"></div>
+  <div class="motes">{% for _ in "123456789abcdef" %}<i></i>{% endfor %}</div>
+  <div class="parade"><span class="walker joss"><b></b></span><span class="walker lucas"><b></b></span><span class="walker chicken"><b></b></span></div>
+</div>{% endblock %}
+{% block content %}
+<header class="brand"><p class="eyebrow">LE JOSSS</p><h1 class="logo">Dreamscape</h1></header>
+<div class="portal" data-mode="{% if register %}register{% else %}login{% endif %}">
+  <nav class="tabs" role="tablist" aria-label="Acceso">
+    <a href="/" role="tab" data-tab="login" aria-controls="panel-login" aria-selected="{% if register %}false{% else %}true{% endif %}">Entrar</a>
+    <a href="/register/" role="tab" data-tab="register" aria-controls="panel-register" aria-selected="{% if register %}true{% else %}false{% endif %}">Crear cuenta</a>
+  </nav>
+  <section id="panel-login" data-panel="login" role="tabpanel">
+    <p class="muted"><strong>Vuelve a tu mundo.</strong> Tu personaje te espera donde lo dejaste.</p>
+    <section class="beta-access" aria-labelledby="beta-title">
+      <div><h2 id="beta-title">Acceso a la beta</h2>
+        <p>Usuario: <code>beta</code> <span>Contraseña: <code>beta</code></span></p>
+      </div>
+      <button type="button" id="use-beta" class="secondary">Usar cuenta beta</button>
+      <p class="beta-note">Cuenta pública con un personaje compartido. Solo una persona puede jugar con ella a la vez: si entra otra, se cerrará la sesión de juego anterior. Para jugar juntos, usad cuentas distintas. No guardes datos personales en esta cuenta.</p>
+    </section>
+    <form method="post" action="/" class="credentials">{% csrf_token %}{{ form.as_p }}<button type="submit">Entrar</button></form>
+    <p class="aside"><a href="/recover/">Recuperar contraseña</a></p>
+  </section>
+  <section id="panel-register" data-panel="register" role="tabpanel">
+    <p class="muted"><strong>Crear cuenta.</strong> Elige un usuario y una contraseña. No necesitas correo ni verificar la cuenta.</p>
+    <form method="post" action="/register/" class="credentials signup">{% csrf_token %}{{ signup.as_p }}<button type="submit">Registrarme</button></form>
+    <p class="muted note">Las cuentas creadas sin correo no tienen recuperación por email. Conserva tu contraseña.</p>
+  </section>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'accounts/beta.js' %}" defer></script><script src="{% static 'accounts/entry.js' %}" defer></script>{% endblock %}

@@ -57,3 +57,15 @@ class UsernameSignupTests(TestCase):
         response = self.client.post("/register/", {**self.data, "username": "second"})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Account.objects.count(), 1)
+
+    def test_arrival_portal_shows_both_forms_over_game_scene(self):
+        for path, mode in (("/", "login"), ("/register/", "register")):
+            with self.subTest(path=path):
+                page = self.client.get(path)
+                self.assertContains(page, f'data-mode="{mode}"')
+                self.assertContains(page, 'action="/register/"')
+                self.assertContains(page, 'id="id_email"')
+                self.assertContains(page, 'id="signup_username"')
+                self.assertContains(page, 'id="use-beta"')
+                for asset in ("dream_castles.png", "joss_right.png", "lucas_right.png", "chicken_left.png", "entry.js"):
+                    self.assertContains(page, asset)

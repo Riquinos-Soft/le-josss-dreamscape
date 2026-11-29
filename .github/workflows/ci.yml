@@ -139,7 +139,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://dreamscape.198.244.233.153.sslip.io/
+      url: https://dreamscape.laialabs.com/
     concurrency:
       group: dreamscape-production
       cancel-in-progress: false
@@ -182,11 +182,11 @@ jobs:
             dreamscape-deploy@198.244.233.153 \
             "deploy $RELEASE_SHA $RELEASE_RUN" < "$RUNNER_TEMP/web.tar.gz"
           actual=$(curl --fail --silent --show-error --retry 3 --max-time 30 \
-            https://dreamscape.198.244.233.153.sslip.io/release.txt)
+            https://dreamscape.laialabs.com/release.txt)
           test "$actual" = "$RELEASE_SHA"
           for file in index.html index.wasm index.pck; do
             curl --fail --silent --show-error --head --retry 3 --max-time 30 \
-              "https://dreamscape.198.244.233.153.sslip.io/game/$file" > /dev/null
+              "https://dreamscape.laialabs.com/game/$file" > /dev/null
           done
 
       - name: Remove SSH key

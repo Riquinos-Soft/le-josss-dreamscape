@@ -2,7 +2,9 @@
 
 Host: `vps-543b5b89.vps.ovh.net` (`198.244.233.153`), SSH user `j0se`.
 IPv6: `2001:41d0:801:2000::50ec`.
-Public URL: https://dreamscape.198.244.233.153.sslip.io/ (temporary sslip.io hostname).
+Public URL: https://dreamscape.laialabs.com/ (canonical since 2026-11-02).
+The previous sslip.io browser entry redirects to the new hostname.
+Legacy `/release.txt` and `/game/*` checks remain available for existing CI revisions.
 Deployment directory: `/opt/dreamscape`, owned by `j0se`; `www` is owned by the
 restricted `dreamscape-deploy` account used by Actions.
 Use `sudo` for Docker administration; membership of the Docker group is unnecessary.
@@ -49,11 +51,8 @@ curl -f http://127.0.0.1:8083/
 The existing `/opt/gateway/Caddyfile` serves other applications and includes the
 block recorded in `Caddyfile.fragment`:
 
-```caddyfile
-dreamscape.198.244.233.153.sslip.io {
-    reverse_proxy 127.0.0.1:8083
-}
-```
+Use the complete [`Caddyfile.fragment`](Caddyfile.fragment), including the legacy
+release-check compatibility route.
 
 Back up that file before editing. Validate then reload without restarting the
 other sites:
@@ -64,8 +63,8 @@ sudo docker compose exec -T caddy caddy validate --config /etc/caddy/Caddyfile
 sudo docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
-Caddy handles HTTPS and redirects HTTP to HTTPS. The temporary hostname resolves
-to the VPS IPv4 through sslip.io. Ports 22, 80 and 443 already have firewall rules
+Caddy handles HTTPS and redirects HTTP to HTTPS. The canonical hostname has
+an A record pointing to the VPS IPv4. Ports 22, 80 and 443 already have firewall rules
 for IPv4 and IPv6. Do not open port 8083 publicly.
 
 ## Publish a Web export
@@ -107,7 +106,7 @@ cd /opt/dreamscape/www
 release=REPLACE_WITH_EXISTING_RELEASE_DIRECTORY
 sudo -u dreamscape-deploy ln -s "releases/$release" current-rollback
 sudo -u dreamscape-deploy mv -Tf current-rollback current
-curl -f https://dreamscape.198.244.233.153.sslip.io/release.txt
+curl -f https://dreamscape.laialabs.com/release.txt
 ```
 
 Old releases are retained for rollback; monitor disk usage and remove obsolete

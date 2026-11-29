@@ -49,8 +49,9 @@ See [the roadmap](../roadmap.md) for the single current priority sequence.
 | 023 | [Bar Scandale and bartender jokes](023-bar-scandale.md) | implemented | Developer art review and browser/physical-device gameplay |
 
 | 024 | [Optional third-person camera prototype](024-third-person-camera.md) | implemented | Native/Web comparison complete; developer/physical-device review pending |
+| 025 | [Animated arrival portal](025-animated-arrival-portal.md) | implemented | Developer visual and physical-device review |
 
-Next available spec ID: **025**. Recompute from this registry before reserving;
+Next available spec ID: **026**. Recompute from this registry before reserving;
 this line is not a standing reservation for an agent or a feature.
 
 ## Language and file naming
