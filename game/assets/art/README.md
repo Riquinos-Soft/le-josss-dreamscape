@@ -2,8 +2,10 @@
 
 Art direction follows [the official Evermore hierarchy](../../../docs/art-direction.md).
 Secret of Evermore (SNES, 1995) is the primary reference for original artwork.
-Canonical Joss/Lucas assets define identity and walking. The full Art Bible v1.1
-source integration is pending its supplied file. See Spec 002 for trial history.
+Canonical Joss/Lucas assets define identity and walking. Follow the
+[Visual Style Bible v1.1](../../../docs/visual-style-bible.md) and the relevant
+[asset approval checklist](../../../docs/asset-approval-checklist.md).
+See Spec 002 for trial history.
 All assets below are **draft**, not approved production masters. Nearest sampling
 and cutout alpha apply to sprites; their images have no collision of their own.
 

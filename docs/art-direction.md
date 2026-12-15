@@ -56,14 +56,19 @@ Compare the route with canonical Joss at the same camera scale, inspect day and
 night, and keep pedestrian paths, collision and camera readability functional.
 Record actual captures and remaining visual gaps in the active milestone spec.
 
-## Source integration status
+## Art Bible v1.1 integration
 
-This document records the developer's explicit 2026-12-15 instructions. The
-referenced Dreamscape Art Bible v1.1 Evermore Edition and INTEGRATION.md were
-not available in the repository or accessible supplied files during this change.
-Their full content has not been integrated or checked. Keep this direction active
-and reconcile the supplied documents when their exact files become available.
-This document does not reproduce or invent their missing contents.
+The supplied Dreamscape Art Bible v1.1 Evermore Edition is integrated through
+[the Visual Style Bible](visual-style-bible.md),
+[the asset approval checklist](asset-approval-checklist.md) and
+[the master generation prompt](art-generation-prompt.md).
+Follow the Bible for the detailed visual contract, the checklist for relevant
+acceptance evidence and the prompt when assigning an authorized art task.
+The numeric suggestions are calibration targets pending rendered comparison.
+
+The three documents were copied from the supplied
+`dreamscape-evermore-art-bible-v1.1.zip` following its INTEGRATION.md on
+2026-12-15. They extend the existing design contracts within authorized scope.
 
 ## Related contracts
 

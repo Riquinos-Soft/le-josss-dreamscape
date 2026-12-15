@@ -109,6 +109,13 @@ Respect the existing product vision and accepted ADRs:
 - Secret of Evermore (SNES, 1995) is the primary official artistic reference for
   every environment, NPC, creature, building, plant, prop, animation and effect.
   Follow [the art direction and reference hierarchy](docs/art-direction.md).
+- Follow [the Visual Style Bible v1.1](docs/visual-style-bible.md) for all new or
+  substantially changed player-facing art, including procedural world generation.
+  Use [the asset approval checklist](docs/asset-approval-checklist.md) for relevant
+  evidence and [the master generation prompt](docs/art-generation-prompt.md) when
+  assigning art tasks. These extend the design contract within authorized scope
+  and preserve developer visual acceptance. Retrofitting existing locations
+  requires authorized scope.
 - Prioritize rich handcrafted 16-bit pixel art, organic shapes, layered detail,
   earthy color ramps and atmospheric lighting. Generic low-poly geometry with a
   pixelation shader fails this visual contract. Create original art and never

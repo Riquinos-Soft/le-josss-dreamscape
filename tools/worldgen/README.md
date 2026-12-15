@@ -26,7 +26,11 @@ and pass `--city NAME`. Review placement, route and landmarks per city.
 
 ## Artistic acceptance
 
-Follow [the official Evermore art direction](../../docs/art-direction.md).
+Follow [the official Evermore art direction](../../docs/art-direction.md) and
+[Visual Style Bible v1.1](../../docs/visual-style-bible.md). Use the relevant
+[asset approval checklist](../../docs/asset-approval-checklist.md) and
+[master generation prompt](../../docs/art-generation-prompt.md) for authorized
+art work. Establish a representative finished street/plaza before scaling it.
 The generated geometry provides the spatial foundation. Handcraft original
 16-bit pixel artwork with organic silhouettes, layered environmental detail,
 earthy color ramps and atmospheric light before visual acceptance. The existing

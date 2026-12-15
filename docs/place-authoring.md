@@ -49,7 +49,11 @@ textures must not enter runtime assets.
 
 ## Current pixel environment contract — 2026-12-15
 
-Follow [the official Evermore art direction](art-direction.md). Secret of Evermore
+Follow [the official Evermore art direction](art-direction.md) and the
+[Visual Style Bible v1.1](visual-style-bible.md). Apply the relevant
+[asset approval checks](asset-approval-checklist.md) and use the
+[master art prompt](art-generation-prompt.md) for authorized art assignments.
+Secret of Evermore
 (SNES, 1995) is the primary artistic reference. Jacobo Risa is a local comparison
 with recorded acceptance limits. Prioritize handcrafted 16-bit pixel clusters,
 organic forms, layered environmental detail, earthy ramps and atmospheric light.

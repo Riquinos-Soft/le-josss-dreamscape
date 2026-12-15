@@ -1,5 +1,19 @@
 # Development setup and verified baseline
 
+## Supplied Art Bible v1.1 integrated — 2026-12-15
+
+Integrated the three original documents from the supplied
+`dreamscape-evermore-art-bible-v1.1.zip`, following its INTEGRATION.md.
+Package SHA-256 `a68882214e9a02f84f6d1030eea8859f44751794b46d2780fb12a866471d5e74`.
+The new Bible, approval checklist and assignment prompt are linked from AGENTS,
+README, design/place contracts and the M01 design-fit statement. The preceding
+missing-source checkpoint is historical and is resolved by this integration.
+Spec 019 retains its historical requirement and evidence beneath a dated
+hierarchy update. M01's artistic pass remains pending under its existing scope.
+
+`python3 tools/check_docs.py` returned 0 errors. `git diff --check` passed.
+This is a documentation-only change with no new gameplay validation claim.
+
 ## Evermore art direction integration — 2026-12-15
 
 Documentation-only update establishes Secret of Evermore (SNES, 1995) as the

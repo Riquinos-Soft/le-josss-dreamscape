@@ -14,7 +14,9 @@ Developer visual/physical-device acceptance remains pending.
 ## Current reference hierarchy — 2026-12-15
 
 The developer established Secret of Evermore as the primary official artistic
-reference across all asset categories. Follow [the art direction](../art-direction.md).
+reference across all asset categories. Follow [the art direction](../art-direction.md)
+and [Visual Style Bible v1.1](../visual-style-bible.md). Earlier requirements and
+validation below record the historical implementation.
 Jacobo Risa remains an implementation comparison with its recorded limits. This
 supersedes its earlier status as the visual authority for future artwork.
 
@@ -43,9 +45,8 @@ Initial material-only work is historical, not visual acceptance.
 
 ## Requirements
 
-- R1 — Follow the official Evermore direction through handcrafted 16-bit pixel
-  clusters, organic forms, layered detail, earthy ramps and atmospheric lighting.
-  Use Jacobo Risa for concrete comparisons. Preserve crisp nearest sampling.
+- R1 — Jacobo Risa's restrained earth palette, visible color clusters and crisp
+  nearest sampling govern new world artwork. Avoid photoreal leaf/stone detail.
 - R2 — Retain four recognizable botanical silhouettes and their grounded origins;
   tree placement and trunk collision remain unchanged.
 - R3 — The illustrated floating castles use muted sage/slate/stone colors and

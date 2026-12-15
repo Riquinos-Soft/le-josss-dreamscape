@@ -19,8 +19,11 @@ categories. Rich handcrafted 16-bit pixel art, organic shapes, layered detail,
 earthy ramps and atmosphere govern future work. Preserve canonical identity and
 movement, and create original art. Generic low-poly geometry with a pixelation
 shader fails the art criterion. Never copy commercial sprites, textures or maps.
-The Art Bible v1.1 and INTEGRATION.md source integration is pending their exact
-files, as recorded in that document.
+The [Visual Style Bible v1.1](visual-style-bible.md) supplies the detailed visual
+contract. Use the [asset approval checklist](asset-approval-checklist.md) for
+relevant evidence and the [master generation prompt](art-generation-prompt.md)
+when assigning an authorized art task. Calibration targets require rendered
+comparison before becoming hard limits.
 
 Concrete implementation references:
 

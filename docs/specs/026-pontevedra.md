@@ -25,7 +25,12 @@ Online destination registration, interiors, streaming and missions.
 Compare the Jacobo Risa Joss idle and eight-direction walk at original scale
 with the new streets, using its camera rig, billboards, lanterns and pixel grade.
 Use granite, arcades, ironwork and terracotta from the old town. Follow
-[the official Evermore direction](../art-direction.md) for all future M01 art.
+[the official Evermore direction](../art-direction.md) and
+[Visual Style Bible v1.1](../visual-style-bible.md) for all future M01 art.
+Use the [asset approval checklist](../asset-approval-checklist.md) for relevant
+route evidence and [master generation prompt](../art-generation-prompt.md) for
+art assignments. Establish one representative finished street/plaza composition
+as the visual benchmark before scaling any separately authorized art pass.
 Require rich handcrafted pixel clusters, organic silhouettes, layered surfaces,
 earthy ramps and atmospheric lighting. Generic low-poly geometry and shader
 pixelation fail visual acceptance. Preserve OSM relationships, manual landmark
