@@ -1,4 +1,4 @@
-"""Export the isolated V2 laboratory without changing the production project."""
+"""Export a standalone scene without changing the production project."""
 
 import argparse
 from pathlib import Path
@@ -8,11 +8,18 @@ import subprocess
 import tempfile
 
 
+SCENES = {
+    "laboratory": "v2/validation/laboratory.tscn",
+    "account": "v2/account/session.tscn",
+    "pontevedra": "world/pontevedra/pontevedra.tscn",
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--output", type=Path, help="Web output directory (default: build/v2-laboratory)")
-    parser.add_argument("--scene", choices=["laboratory", "account"], default="laboratory")
+    parser.add_argument("--scene", choices=SCENES, default="laboratory")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve() if args.output else root / "build" / "v2-laboratory"
@@ -26,7 +33,7 @@ def main():
         config = project / "project.godot"
         text, count = re.subn(
             r"^run/main_scene=.*$",
-            'run/main_scene="res://v2/' + ('account/session.tscn' if args.scene == 'account' else 'validation/laboratory.tscn') + '"',
+            f'run/main_scene="res://{SCENES[args.scene]}"',
             config.read_text(), count=1, flags=re.MULTILINE,
         )
         if count != 1:
@@ -45,7 +52,7 @@ def main():
     for filename in ("index.html", "index.wasm", "index.pck"):
         if not (output / filename).is_file():
             raise RuntimeError("Missing exported file: " + filename)
-    print("Laboratory Web export:", output)
+    print(args.scene, "Web export:", output)
 
 
 if __name__ == "__main__":

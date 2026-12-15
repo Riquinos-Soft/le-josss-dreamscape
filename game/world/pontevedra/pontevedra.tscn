@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://v2/characters/actor.gd" id="3_player"]
+[ext_resource type="PackedScene" path="res://player/camera_rig.tscn" id="4_camera"]
+[ext_resource type="Shader" path="res://world/street_pixel.gdshader" id="7_pixel"]
+[ext_resource type="SpriteFrames" path="res://assets/art/characters/joss.tres" id="8_character"]
+[ext_resource type="Script" path="res://player/street_character.gd" id="9_animation"]
+[ext_resource type="Script" path="res://world/pontevedra/city.gd" id="city"]
+[ext_resource type="Script" path="res://world/daylight.gd" id="day"]
+[ext_resource type="Script" path="res://world/dream_castles.gd" id="sky"]
+
+[ext_resource type="Script" path="res://world/pontevedra/landmarks.gd" id="landmarks"]
+
+[sub_resource type="ShaderMaterial" id="grade"]
+shader = ExtResource("7_pixel")
+
+[node name="Pontevedra" type="Node3D"]
+script = ExtResource("city")
+
+[node name="DreamCastles" type="Node3D" parent="."]
+script = ExtResource("sky")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource("3_player")
+position = Vector3(-43, 0.05, 107)
+
+
+[node name="PixelCharacter" type="AnimatedSprite3D" parent="Player" node_paths=PackedStringArray("movement_actor", "movement_view")]
+position = Vector3(0, 1.05, 0)
+texture_filter = 1
+pixel_size = 0.0375
+billboard = 1
+alpha_cut = 1
+sprite_frames = ExtResource("8_character")
+animation = &"idle_up"
+script = ExtResource("9_animation")
+movement_actor = NodePath("..")
+movement_view = NodePath("../../CameraRig/Camera")
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("4_camera")]
+target = NodePath("../Player")
+
+[node name="Camera" parent="CameraRig" index="0"]
+projection = 1
+size = 15.0
+
+[node name="PixelPass" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Screen" type="ColorRect" parent="PixelPass"]
+material = SubResource("grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Daylight" type="Node" parent="."]
+script = ExtResource("day")
+screen_path = NodePath("PixelPass/Screen")
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+script = ExtResource("landmarks")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -30, 0)
+light_energy = 1.2
+
+[node name="Credits" type="CanvasLayer" parent="."]
+
+[node name="Attribution" type="LinkButton" parent="Credits"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -32.0
+offset_bottom = -6.0
+theme_override_colors/font_outline_color = Color(0.08,0.07,0.1,1)
+theme_override_constants/outline_size = 5
+text = "© OpenStreetMap contributors"
+uri = "https://www.openstreetmap.org/copyright"
+underline = 1
+
+[editable path="CameraRig"]

@@ -1,5 +1,38 @@
 # Development setup and verified baseline
 
+## M01 · Pontevedra — 2026-12-15
+
+[Spec 026](specs/026-pontevedra.md) · [rebuild and run](../tools/worldgen/README.md).
+The cached 158,240-byte XML gzip regenerates byte-identical geometry (499,784
+bytes) and compressed metadata (59,690 bytes). 1,244 indexed features, 367
+named. 726 clipped building pieces, 216 surface pieces, 21 tree nodes.
+The standalone Web PCK is 35,462,216 bytes including shared project assets.
+
+On Apple M5, Godot 4.7.2 Compatibility, run
+`godot --path game --resolution 1152x720 --disable-vsync --fixed-fps 60 --script res://tests/test_pontevedra.gd -- --capture`.
+The physical actor followed ground through Peregrina, Ferraría, Leña and
+Verdura, with camera follow, chapel sweep and perimeter checks. City resource
+load through ready took 58.3 ms excluding first draw. Generated mesh has
+17,441 triangles. Five native gameplay views measured 15–27 draws, 1,917–3,296
+rendered primitives, 73.4 MB Godot static memory and 172–994 frames/s over
+40-frame wall-clock samples with fixed simulation steps. These short throughput
+samples exclude browser/device performance and sustained frame pacing.
+Overview rendered 198 draws and 18,493 primitives.
+
+[Overview](images/m01/overview.png) · [Peregrina](images/m01/peregrina.png) ·
+[Ferraría](images/m01/ferraria.png) · [Street](images/m01/rua.png) ·
+[Leña](images/m01/lena.png) · [Verdura](images/m01/verdura.png).
+
+`uv run --with-requirements requirements-dev.txt make check GODOT=/Applications/Godot.app/Contents/MacOS/Godot`
+passed 28 suites, appearance parity, docs, lint and Web export. Existing
+gdtoolkit pkg_resources deprecation warning. The export helper also passed
+for account and pontevedra. Headless Chrome WebGL2 loaded the local city
+and ArrowLeft moved Joss with the camera following. Logs and screenshots in
+ignored build/verification/m01. Physical mobile and visual approval pending.
+The native street route uses movement intents. Flat elevation, approximate
+heights, repeated facades, decorative foliage, a circular roof cutaway and
+limited OSM relation coverage constrain fidelity. Other alleys remain untested.
+
 ## Isabel II frontage and Jacobo Risa terminus — 2026-11-29
 
 On `feat/lourizan-garden` based on production `cff3869`, extended the existing

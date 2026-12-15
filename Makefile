@@ -2,6 +2,7 @@ GODOT ?= godot
 PYTHON ?= python3
 
 TESTS := \
+	test_pontevedra.gd \
 	test_camera_mode.gd \
 	test_account_progress.gd \
 	test_online_players.gd \

@@ -1,5 +1,11 @@
 # Roadmap and current checkpoint
 
+## M01 · Local Pontevedra exploration — 2026-12-15
+
+[Spec 026](specs/026-pontevedra.md) adds a separately playable historic centre.
+Native route and Chrome entry verified. See [measurements](development.md).
+Developer art and physical mobile review remain open.
+
 Updated: 2026-11-29. This is the entry point for current priorities. Spec numbers
 are identifiers, not execution order. Proposed work below is not implementation
 authorization. Older roadmap wording is retained in Git history.

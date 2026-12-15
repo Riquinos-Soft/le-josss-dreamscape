@@ -50,8 +50,9 @@ See [the roadmap](../roadmap.md) for the single current priority sequence.
 
 | 024 | [Optional third-person camera prototype](024-third-person-camera.md) | implemented | Native/Web comparison complete; developer/physical-device review pending |
 | 025 | [Animated arrival portal](025-animated-arrival-portal.md) | implemented | Developer visual and physical-device review |
+| 026 | [Pontevedra historic centre](026-pontevedra.md) | implemented | M01 local playable slice, visual review pending |
 
-Next available spec ID: **026**. Recompute from this registry before reserving;
+Next available spec ID: **027**. Recompute from this registry before reserving;
 this line is not a standing reservation for an agent or a feature.
 
 ## Language and file naming
