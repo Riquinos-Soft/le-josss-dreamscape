@@ -33,7 +33,18 @@ Persistent player housing is a long-term pillar: personally arranged spaces fill
 
 ## Visual direction and platforms
 
-Visual direction: deliberate low-poly forms, selective low-resolution textures, pixel-art and late-90s computer influences, atmosphere, and a distinctive palette. Modern rendering is useful only when it serves that direction and the browser budget.
+Secret of Evermore (SNES, 1995) is the primary official artistic reference.
+Dreamscape prioritizes rich handcrafted 16-bit pixel art, organic shapes, layered
+environmental detail, earthy color ramps and atmospheric lighting across all
+world art, characters, creatures, props, animation and effects. Canonical Joss
+and Lucas retain their established identity and movement. All artwork must be
+original. Commercial Evermore sprites, textures and maps must not be copied.
+Generic low-poly geometry with a pixelation shader does not fulfill this direction.
+See [the official art direction and source integration status](docs/art-direction.md).
+
+Pontevedra M01 uses OSM for geographical structure. Its generated geometry is a
+playable spatial foundation requiring a handcrafted artistic pass under this
+hierarchy. See [the M01 specification](docs/specs/026-pontevedra.md).
 
 Prefer richer interaction and simulation over excessive graphical fidelity: a movable chair, bottle, fish, book, or dream artifact contributes more to this world than expensive surface detail. This guides future tradeoffs, not premature optimization work.
 
@@ -61,6 +72,7 @@ relevant spec. The lists below are references, not execution order.
 - [Plan and execution status: Joss animation and street art](docs/plans/008-joss-animation-and-street-art.md)
 - [Spec index, English authoring rules and template](docs/specs/README.md)
 - [Plan index](docs/plans/README.md)
+- [Official Evermore art direction](docs/art-direction.md)
 - [Game-wide design and visual consistency contract](docs/design-contract.md)
 - [Roadmap and current checkpoint](docs/roadmap.md)
 - [Development environment and Web risks](docs/development.md)

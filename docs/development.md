@@ -1,5 +1,22 @@
 # Development setup and verified baseline
 
+## Evermore art direction integration — 2026-12-15
+
+Documentation-only update establishes Secret of Evermore (SNES, 1995) as the
+primary official artistic reference across environments, NPCs, creatures,
+buildings, vegetation, props, animation and effects. The standing contracts and
+M01 acceptance criteria require original handcrafted 16-bit pixel art, organic
+silhouettes, layered detail, earthy ramps and atmospheric lighting.
+
+The Art Bible v1.1 Evermore Edition and INTEGRATION.md were unavailable in the
+repository and accessible supplied files. This change records only the explicit
+developer instructions. Full source-document integration remains pending.
+See [the direction and source status](art-direction.md).
+
+Validation used `python3 tools/check_docs.py` (0 errors) and
+`git diff --check` (passed). No runtime or asset changes, and no new gameplay
+validation is claimed by this documentation change.
+
 ## M01 · Pontevedra — 2026-12-15
 
 [Spec 026](specs/026-pontevedra.md) · [rebuild and run](../tools/worldgen/README.md).

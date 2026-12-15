@@ -4,7 +4,9 @@
 
 [Spec 026](specs/026-pontevedra.md) adds a separately playable historic centre.
 Native route and Chrome entry verified. See [measurements](development.md).
-Developer art and physical mobile review remain open.
+The [official Evermore direction](art-direction.md) now governs its authored art.
+The current generated scene is the playable spatial foundation. Its handcrafted
+16-bit art pass and developer visual/physical mobile review remain open.
 
 Updated: 2026-11-29. This is the entry point for current priorities. Spec numbers
 are identifiers, not execution order. Proposed work below is not implementation

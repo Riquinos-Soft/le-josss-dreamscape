@@ -47,11 +47,15 @@ reusable window, cornice, stone and stair modules as those parts are authored.
 Screenshot references inform the visual vocabulary; commercial game sprites or
 textures must not enter runtime assets.
 
-## Current pixel environment contract — 2026-10-13
+## Current pixel environment contract — 2026-12-15
 
-Developer direction: use Jacobo Risa as the visual authority for all new artwork.
-Author grouped pixels and distinct shade bands rather than realistic leaves or
-continuous material detail. The current Pazo kit uses four 128px botanical cells
+Follow [the official Evermore art direction](art-direction.md). Secret of Evermore
+(SNES, 1995) is the primary artistic reference. Jacobo Risa is a local comparison
+with recorded acceptance limits. Prioritize handcrafted 16-bit pixel clusters,
+organic forms, layered environmental detail, earthy ramps and atmospheric light.
+OSM footprints and scans supply the spatial foundation for authored artwork.
+Generic low-poly geometry with a pixelation shader fails visual acceptance.
+Create original artwork and never copy commercial sprites, textures or maps. The current Pazo kit uses four 128px botanical cells
 and a 480x270 illustrated horizon, nearest sampled. These are concrete current
 assets, not mandatory dimensions for every future prop: judge pixel density next
 to Joss in the real gameplay camera. Stone/slate/ground patterns use a fixed local

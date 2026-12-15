@@ -106,10 +106,18 @@ Respect the existing product vision and accepted ADRs:
 
 ## Current art direction
 
-- New world art must match Jacobo Risa's deliberate pixel-art language: crisp
-  nearest sampling, readable color clusters, restrained earthy palettes and
-  consistent pixel density at the gameplay camera. See docs/place-authoring.md
-  and Spec 019 for the current environment contract.
+- Secret of Evermore (SNES, 1995) is the primary official artistic reference for
+  every environment, NPC, creature, building, plant, prop, animation and effect.
+  Follow [the art direction and reference hierarchy](docs/art-direction.md).
+- Prioritize rich handcrafted 16-bit pixel art, organic shapes, layered detail,
+  earthy color ramps and atmospheric lighting. Generic low-poly geometry with a
+  pixelation shader fails this visual contract. Create original art and never
+  copy commercial Secret of Evermore sprites, textures or maps.
+- Canonical Joss/Lucas assets govern character identity and walking. Jacobo Risa
+  supplies an existing comparison subordinate to the official art direction.
+- Apply this hierarchy to Pontevedra M01. Treat generated OSM geometry as its
+  spatial foundation and require authored Evermore-directed art for visual
+  acceptance. Preserve geographical relationships and manual landmark work.
 - Avoid photoreal foliage, smooth illustrated backgrounds or highly detailed
   textures beside low-resolution sprites. Prepare normalized runtime derivatives
   and inspect them in-game; a full-screen mosaic alone is not an art pass.

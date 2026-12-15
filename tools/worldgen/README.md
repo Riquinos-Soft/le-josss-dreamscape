@@ -24,6 +24,16 @@ The checked-in gzip is the reproducible input. New live data may change output.
 For a different small city, create its JSON config and matching game/world directory
 and pass `--city NAME`. Review placement, route and landmarks per city.
 
+## Artistic acceptance
+
+Follow [the official Evermore art direction](../../docs/art-direction.md).
+The generated geometry provides the spatial foundation. Handcraft original
+16-bit pixel artwork with organic silhouettes, layered environmental detail,
+earthy color ramps and atmospheric light before visual acceptance. The existing
+procedural facades remain a technical prototype. Preserve spatial data, collision,
+canonical character identity and manually authored landmarks while refining art.
+Commercial Evermore sprites, textures and maps must not be copied.
+
 ## Representation
 
 [OSM2World](https://osm2world.org/) supports GLB, levels of detail and extensive

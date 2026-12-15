@@ -11,6 +11,13 @@ colors for the location and backdrop.
 Acceptance: implemented, native day/night captures inspected and Web export passed.
 Developer visual/physical-device acceptance remains pending.
 
+## Current reference hierarchy — 2026-12-15
+
+The developer established Secret of Evermore as the primary official artistic
+reference across all asset categories. Follow [the art direction](../art-direction.md).
+Jacobo Risa remains an implementation comparison with its recorded limits. This
+supersedes its earlier status as the visual authority for future artwork.
+
 ## Objective
 
 Make the Pazo and distant scenery belong to the same pixel RPG as Jacobo Risa.
@@ -36,8 +43,9 @@ Initial material-only work is historical, not visual acceptance.
 
 ## Requirements
 
-- R1 — Jacobo Risa's restrained earth palette, visible color clusters and crisp
-  nearest sampling govern new world artwork. Avoid photoreal leaf/stone detail.
+- R1 — Follow the official Evermore direction through handcrafted 16-bit pixel
+  clusters, organic forms, layered detail, earthy ramps and atmospheric lighting.
+  Use Jacobo Risa for concrete comparisons. Preserve crisp nearest sampling.
 - R2 — Retain four recognizable botanical silhouettes and their grounded origins;
   tree placement and trunk collision remain unchanged.
 - R3 — The illustrated floating castles use muted sage/slate/stone colors and

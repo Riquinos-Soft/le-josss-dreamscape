@@ -5,7 +5,8 @@ Updated: 2026-12-15
 Language: en
 
 Authorization: developer M01 request, 2026-12-15.
-Acceptance: local slice. Developer art and device review pending.
+Acceptance: playable spatial slice validated. The Evermore art pass and developer
+visual/device review remain pending. Generated geometry is a spatial foundation.
 
 ## Objective
 
@@ -23,17 +24,27 @@ Online destination registration, interiors, streaming and missions.
 
 Compare the Jacobo Risa Joss idle and eight-direction walk at original scale
 with the new streets, using its camera rig, billboards, lanterns and pixel grade.
-Use granite, arcades, ironwork and terracotta from the old town.
+Use granite, arcades, ironwork and terracotta from the old town. Follow
+[the official Evermore direction](../art-direction.md) for all future M01 art.
+Require rich handcrafted pixel clusters, organic silhouettes, layered surfaces,
+earthy ramps and atmospheric lighting. Generic low-poly geometry and shader
+pixelation fail visual acceptance. Preserve OSM relationships, manual landmark
+work, canonical character identity, controls, collisions and camera behavior.
 
 ## Requirements
 
 - R1 — Generate clipped floors, footprints, heights, collision and stable metadata offline.
 - R2 — Keep manual landmarks independent and credit OpenStreetMap in game.
+- R3 — Author original Evermore-directed environment art on the generated spatial
+  foundation. Commercial sprites, textures and maps must not be copied.
 
 ## Acceptance criteria
 
 - AC1 — Walk the route with collision and camera follow and inspect rendered captures.
 - AC2 — Measure rendering, verify existing tests and Web exports.
+- AC3 — Inspect the authored Peregrina–Ferraría–Leña route and Verdura beside Joss
+  at gameplay scale in day/night views. Record layered detail, silhouette, palette,
+  lighting and readable paths. This visual criterion remains pending.
 
 ## Validation
 

@@ -1,6 +1,6 @@
 # Game-wide design and consistency contract
 
-Updated: 2026-10-17. This applies to every player-facing change: characters,
+Updated: 2026-12-15. This applies to every player-facing change: characters,
 animation, places, objects, menus, account screens, interactions and deployment.
 The developer requested this standing rule after rejecting the V2 character
 style and the public test-room entry. It is a delivery requirement, not a new
@@ -13,7 +13,16 @@ spec/ADR. Treat proposed work and unaccepted experiments as proposals. If an old
 contract conflicts with current direction, record and resolve that conflict before
 implementing the affected part; do not silently pick another visual style.
 
-Concrete references:
+The [official art direction](art-direction.md) defines the visual hierarchy.
+Secret of Evermore (SNES, 1995) is the primary artistic reference for all asset
+categories. Rich handcrafted 16-bit pixel art, organic shapes, layered detail,
+earthy ramps and atmosphere govern future work. Preserve canonical identity and
+movement, and create original art. Generic low-poly geometry with a pixelation
+shader fails the art criterion. Never copy commercial sprites, textures or maps.
+The Art Bible v1.1 and INTEGRATION.md source integration is pending their exact
+files, as recorded in that document.
+
+Concrete implementation references:
 
 - Character silhouette, detail and walking: [canonical Joss/Lucas assets](../game/assets/art/characters/README.md),
   especially [Joss walking](../game/assets/art/characters/joss_walk.png),
@@ -22,7 +31,7 @@ Concrete references:
   Preserve the recognizable face/body proportions, pixel shading, eight directions,
   walk cadence, planted stance and phase continuity. The developer explicitly
   rejected the simplified V2 parts on 2026-10-17; they are not the new reference.
-- Environment language: Jacobo Risa, [Spec 019](specs/019-coherent-pixel-environment.md)
+- Environment comparisons subordinate to the official direction: Jacobo Risa, [Spec 019](specs/019-coherent-pixel-environment.md)
   and [place authoring](place-authoring.md). Match authored clusters, nearest
   sampling, restrained colors, character-relative density and the shared day/night
   grade. Existing locations are references with their recorded acceptance limits,
